@@ -1,0 +1,1 @@
+# nextjs-saas-template-python-fastapi-starter
