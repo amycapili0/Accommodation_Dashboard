@@ -3,14 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Employee Masterlist &amp; Workforce Dashboard (Offline Standalone)</title>
+  <title>Employee Masterlist & Workforce Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
   <style>
     :root,
     :root[data-theme="corporate-navy"] {
       --bg-page: #f4f6f9;
       --bg-surface: #ffffff;
       --bg-subtle: #edf1f7;
-      --bg-header: #ffffff;
+      --bg-header: rgba(255, 255, 255, 0.96);
       --text-primary: #0f172a;
       --text-secondary: #334155;
       --text-muted: #5b687c;
@@ -30,9 +46,6 @@
       --warn-text: #9a5b13;
       --warn-soft: #fbf4ea;
       --warn-border: #eddcb9;
-      --danger-text: #b91c1c;
-      --danger-soft: #fef2f2;
-      --danger-border: #fecaca;
       --bar-dept-1: #1b365d;
       --bar-dept-2: #245b6f;
       --bar-dept-3: #3b5978;
@@ -54,7 +67,7 @@
       --bg-page: #f2f3f4;
       --bg-surface: #ffffff;
       --bg-subtle: #e9ebee;
-      --bg-header: #ffffff;
+      --bg-header: rgba(255, 255, 255, 0.96);
       --text-primary: #181a1d;
       --text-secondary: #2d3136;
       --text-muted: #5c626a;
@@ -74,9 +87,6 @@
       --warn-text: #945a16;
       --warn-soft: #faf3ea;
       --warn-border: #ebd9bd;
-      --danger-text: #b91c1c;
-      --danger-soft: #fef2f2;
-      --danger-border: #fecaca;
       --bar-dept-1: #22262b;
       --bar-dept-2: #275875;
       --bar-dept-3: #1b6543;
@@ -98,7 +108,7 @@
       --bg-page: #f3f5f3;
       --bg-surface: #ffffff;
       --bg-subtle: #e7ece8;
-      --bg-header: #ffffff;
+      --bg-header: rgba(255, 255, 255, 0.96);
       --text-primary: #16221e;
       --text-secondary: #293833;
       --text-muted: #54645e;
@@ -118,9 +128,6 @@
       --warn-text: #945a16;
       --warn-soft: #faf3ea;
       --warn-border: #ebd9bd;
-      --danger-text: #b91c1c;
-      --danger-soft: #fef2f2;
-      --danger-border: #fecaca;
       --bar-dept-1: #24473b;
       --bar-dept-2: #245a6e;
       --bar-dept-3: #3d6b59;
@@ -138,909 +145,334 @@
       --drawer-head-text: #f3f5f3;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-page);
       color: var(--text-secondary);
-      line-height: 1.45;
     }
 
-    .hidden {
-      display: none !important;
-    }
-
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* Header */
-    .top-header {
+    .exec-header {
       background-color: var(--bg-header);
-      border-bottom: 1px solid var(--border-default);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      padding: 16px 0;
+      border-color: var(--border-default);
+      backdrop-filter: blur(8px);
     }
 
-    .header-flex {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand-block {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background-color: var(--accent);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 15px;
-      flex-shrink: 0;
-    }
-
-    .title-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .page-title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text-primary);
-      letter-spacing: -0.01em;
-    }
-
-    .pill-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background-color: var(--accent-soft);
-      color: var(--accent-text);
-      border: 1px solid var(--accent-soft-border);
-    }
-
-    .offline-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      background-color: var(--success-soft);
-      color: var(--success-text);
-      border: 1px solid var(--success-border);
-    }
-
-    .subtitle {
-      margin: 3px 0 0;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .theme-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
+    .exec-card {
       background-color: var(--bg-surface);
-      font-size: 12px;
+      border-color: var(--border-default);
     }
 
-    .theme-box label {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+    .exec-subtle {
+      background-color: var(--bg-subtle);
+    }
+
+    .exec-title {
+      color: var(--text-primary);
+    }
+
+    .exec-muted {
       color: var(--text-muted);
     }
 
-    .theme-box select {
-      border: none;
-      background: transparent;
+    .exec-border {
+      border-color: var(--border-default);
+    }
+
+    .exec-input {
+      background-color: var(--bg-surface);
+      border-color: var(--border-strong);
       color: var(--text-primary);
-      font-weight: 600;
-      font-size: 12px;
-      cursor: pointer;
     }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+    .exec-input-soft {
+      background-color: var(--bg-page);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
     }
 
-    .btn-primary {
+    .exec-input:focus,
+    .exec-input-soft:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(27, 54, 93, 0.14);
+    }
+
+    .exec-btn-primary {
       background-color: var(--accent);
       color: #ffffff;
     }
 
-    .btn-primary:hover {
+    .exec-btn-primary:hover {
       background-color: var(--accent-hover);
     }
 
-    .btn-secondary {
+    .exec-btn-secondary {
       background-color: var(--bg-surface);
       border-color: var(--border-strong);
       color: var(--text-secondary);
     }
 
-    .btn-secondary:hover {
+    .exec-btn-secondary:hover {
       background-color: var(--bg-subtle);
     }
 
-    .btn-danger {
-      background-color: var(--danger-soft);
-      border-color: var(--danger-border);
-      color: var(--danger-text);
+    .exec-accent-icon {
+      background-color: var(--accent);
+      color: #ffffff;
     }
 
-    .btn-danger:hover {
-      background-color: #fee2e2;
+    .exec-accent-pill {
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent-soft-border);
     }
 
-    .btn-sm {
-      padding: 6px 11px;
-      font-size: 12px;
-      border-radius: 8px;
+    .exec-link {
+      color: var(--accent-text);
     }
 
-    .main-content {
-      padding: 24px 0 48px;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
+    .exec-row:hover {
+      background-color: var(--accent-soft);
     }
 
-    .card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-default);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    /* KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px;
-    }
-
-    .kpi-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .kpi-label {
-      margin: 0;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-
-    .kpi-value {
-      margin: 4px 0 0;
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
-    .kpi-sub {
-      margin: 4px 0 0;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .kpi-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 13px;
-      border: 1px solid transparent;
-      flex-shrink: 0;
-    }
-
-    /* Charts Grid */
-    .charts-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 20px;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .section-sub {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .bar-btn {
-      display: block;
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: none;
-      padding: 6px 8px;
-      margin: 0 -8px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-
-    .bar-btn:hover {
-      background-color: var(--bg-subtle);
-    }
-
-    .bar-btn.selected {
+    .exec-bar-selected {
       background-color: var(--accent-soft);
       box-shadow: inset 0 0 0 1px var(--accent-soft-border);
     }
-
-    .bar-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      margin-bottom: 5px;
-      color: var(--text-primary);
-    }
-
-    .bar-track {
-      width: 100%;
-      height: 10px;
-      border-radius: 999px;
-      background-color: var(--bg-subtle);
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    .gender-section {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border-default);
-    }
-
-    .gender-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .gender-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .gender-track {
-      width: 100%;
-      height: 12px;
-      border-radius: 999px;
-      background-color: var(--bg-subtle);
-      overflow: hidden;
-      display: flex;
-    }
-
-    /* Filters */
-    .filter-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-    }
-
-    .filter-search {
-      grid-column: span 2;
-    }
-
-    @media (max-width: 768px) {
-      .filter-search {
-        grid-column: span 1;
-      }
-    }
-
-    .input-control,
-    .select-control,
-    .textarea-control {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background-color: var(--bg-surface);
-      color: var(--text-primary);
-      font-size: 13px;
-      font-family: inherit;
-    }
-
-    .input-control:focus,
-    .select-control:focus,
-    .textarea-control:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.12);
-    }
-
-    .filter-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-default);
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      padding: 0;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent-text);
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    /* Table */
-    .table-card {
-      padding: 0;
-      overflow: hidden;
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 13px;
-    }
-
-    thead tr {
-      background-color: var(--bg-subtle);
-      border-bottom: 1px solid var(--border-default);
-    }
-
-    th {
-      padding: 12px 14px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-    }
-
-    th.no-sort {
-      cursor: default;
-      text-align: right;
-    }
-
-    tbody tr {
-      border-bottom: 1px solid var(--border-default);
-      cursor: pointer;
-    }
-
-    tbody tr:hover {
-      background-color: var(--accent-soft);
-    }
-
-    td {
-      padding: 12px 14px;
-      vertical-align: middle;
-    }
-
-    .emp-id-code {
-      display: inline-block;
-      padding: 4px 8px;
-      border-radius: 7px;
-      background-color: var(--bg-subtle);
-      color: var(--text-primary);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .emp-cell {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .avatar-circle {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .emp-name {
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .emp-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      border: 1px solid transparent;
-      max-width: 190px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .status-ok {
-      background-color: var(--success-soft);
-      color: var(--success-text);
-      border-color: var(--success-border);
-    }
-
-    .status-info {
-      background-color: var(--info-soft);
-      color: var(--info-text);
-      border-color: var(--info-border);
-    }
-
-    .status-warn {
-      background-color: var(--warn-soft);
-      color: var(--warn-text);
-      border-color: var(--warn-border);
-    }
-
-    .empty-box {
-      padding: 48px 20px;
-      text-align: center;
-    }
-
-    .empty-box h3 {
-      margin: 0 0 6px;
-      font-size: 15px;
-      color: var(--text-primary);
-    }
-
-    .empty-box p {
-      margin: 0 0 14px;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    /* Drawer */
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(15, 23, 42, 0.45);
-      z-index: 40;
-    }
-
-    .drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      max-width: 560px;
-      background-color: var(--bg-surface);
-      border-left: 1px solid var(--border-default);
-      z-index: 50;
-      display: flex;
-      flex-direction: column;
-      box-shadow: -10px 0 30px rgba(15, 23, 42, 0.18);
-    }
-
-    .drawer-header {
-      background-color: var(--drawer-head-bg);
-      color: var(--drawer-head-text);
-      padding: 16px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .drawer-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .drawer-footer {
-      padding: 14px 22px;
-      background-color: var(--bg-subtle);
-      border-top: 1px solid var(--border-default);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .preview-banner {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px;
-      border-radius: 14px;
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-default);
-    }
-
-    .field-group {
-      border: 1px solid var(--border-default);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .group-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-    }
-
-    .row-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 12px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    /* Modals */
-    .modal-wrap {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(15, 23, 42, 0.5);
-      z-index: 60;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-box {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-default);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 580px;
-      max-height: 90vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
-    }
-
-    .modal-sm {
-      max-width: 420px;
-      padding: 22px;
-    }
-
-    .modal-header {
-      padding: 16px 22px;
-      background-color: var(--bg-subtle);
-      border-bottom: 1px solid var(--border-default);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-body {
-      padding: 20px 22px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-default);
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 70;
-      background-color: #0f172a;
-      color: #ffffff;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
-    }
-
-    .toast-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background-color: #34d399;
-    }
   </style>
 </head>
-<body>
+<body class="font-sans antialiased">
 
-  <div id="toast" class="toast hidden" role="status" aria-live="polite">
-    <span class="toast-dot"></span>
-    <span id="toast-message">Action completed</span>
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="flex items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm font-medium">
+      <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+      <span id="toast-message">Action completed</span>
+    </div>
   </div>
 
   <!-- Confirmation Modal -->
-  <div id="confirm-modal" class="modal-wrap hidden">
-    <div class="modal-box modal-sm">
-      <h3 id="confirm-title" style="margin:0 0 6px;font-size:16px;color:var(--text-primary);">Confirm Action</h3>
-      <p id="confirm-message" style="margin:0;font-size:13px;color:var(--text-muted);">Are you sure?</p>
-      <div class="modal-actions" style="border-top:none;padding-top:0;">
-        <button type="button" id="btn-confirm-cancel" class="btn btn-secondary btn-sm">Cancel</button>
-        <button type="button" id="btn-confirm-ok" class="btn btn-danger btn-sm">Confirm</button>
+  <div id="confirm-modal-backdrop" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4">
+    <div class="exec-card rounded-2xl border shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div>
+        <h3 id="confirm-title" class="text-base font-bold exec-title">Confirm Action</h3>
+        <p id="confirm-message" class="text-xs sm:text-sm exec-muted mt-1">Are you sure you want to proceed?</p>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl border exec-btn-secondary text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Cancel
+        </button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Confirm
+        </button>
       </div>
     </div>
   </div>
 
-  <input type="file" id="file-import-input" accept=".csv,.json" class="hidden" />
+  <!-- Hidden File Input for Excel / CSV Import -->
+  <input type="file" id="file-import-input" accept=".xlsx,.xls,.csv" class="hidden" />
 
-  <header class="top-header">
-    <div class="container header-flex">
-      <div class="brand-block">
-        <div class="brand-icon">KUI-4</div>
-        <div>
-          <div class="title-row">
-            <h1 class="page-title">Employee Masterlist &amp; Workforce Dashboard</h1>
-            <span class="pill-badge">67 Records</span>
-            <span class="offline-badge">100% Self-Contained (No Internet Needed)</span>
-            <span id="save-status-badge" class="pill-badge" title="Browser localStorage persistence status">Saved to Browser (Initialized)</span>
+  <!-- Top Navigation / Header -->
+  <header class="exec-header border-b sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl exec-accent-icon flex items-center justify-center shadow-xs shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
           </div>
-          <p class="subtitle">Santa Ana, Cagayan Directory, Department Analytics &amp; Accommodation Logistics</p>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-bold exec-title tracking-tight">Employee Masterlist & Workforce Dashboard</h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border exec-accent-pill">KUI-4</span>
+            </div>
+            <p class="text-xs sm:text-sm exec-muted mt-0.5">Employee Directory, Department Analytics & Accommodation Logistics (Santa Ana, Cagayan)</p>
+          </div>
         </div>
-      </div>
 
-      <div class="toolbar">
-        <div class="theme-box">
-          <label for="theme-switcher">Theme</label>
-          <select id="theme-switcher" aria-label="Choose visual theme">
-            <option value="corporate-navy">Corporate Navy &amp; Slate</option>
-            <option value="boardroom-charcoal">Boardroom Charcoal</option>
-            <option value="sage-stone">Sage &amp; Stone</option>
-          </select>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Theme Switcher -->
+          <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border exec-btn-secondary text-xs font-semibold">
+            <label for="theme-switcher" class="exec-muted uppercase tracking-wider text-[10px] font-bold select-none">Theme</label>
+            <select id="theme-switcher" aria-label="Select visual theme" class="bg-transparent font-semibold focus:outline-none cursor-pointer" style="color: var(--text-primary);">
+              <option value="corporate-navy">Corporate Navy & Slate</option>
+              <option value="boardroom-charcoal">Boardroom Charcoal</option>
+              <option value="sage-stone">Sage & Stone</option>
+            </select>
+          </div>
+
+          <button id="btn-import-file" type="button" title="Import updated Excel (.xlsx) or CSV file" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border exec-btn-secondary text-xs sm:text-sm font-semibold transition cursor-pointer">
+            <svg class="w-4 h-4 exec-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m4-8l-4-4m0 0l-4 4m4-4v12" />
+            </svg>
+            Import Excel/CSV
+          </button>
+          <button id="btn-reset-demo" type="button" title="Reset local edits back to original Excel dataset" class="px-3.5 py-2.5 rounded-xl border exec-btn-secondary text-xs sm:text-sm font-medium transition cursor-pointer">
+            Reset Data
+          </button>
+          <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border exec-btn-secondary text-xs sm:text-sm font-semibold transition cursor-pointer">
+            <svg class="w-4 h-4 exec-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export CSV
+          </button>
+          <button id="btn-open-add" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl exec-btn-primary text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Add Employee
+          </button>
         </div>
-        <button type="button" id="btn-import-file" class="btn btn-secondary" title="Import a saved CSV or JSON backup">Import CSV/JSON</button>
-        <button type="button" id="btn-reset-demo" class="btn btn-secondary" title="Restore original embedded dataset">Reset Data</button>
-        <button type="button" id="btn-link-file" class="btn btn-secondary" title="Link a CSV or JSON file on disk so saving updates the file directly">Link File</button>
-        <button type="button" id="btn-save-backup" class="btn btn-secondary" title="Download a JSON backup snapshot of current records">Save Backup</button>
-        <button type="button" id="btn-export-csv" class="btn btn-secondary">Export CSV</button>
-        <button type="button" id="btn-open-add" class="btn btn-primary">+ Add Employee</button>
       </div>
     </div>
   </header>
 
-  <main class="container main-content">
-    <!-- KPI Cards -->
-    <section aria-label="Summary Metrics" class="kpi-grid">
-      <div class="card kpi-card">
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 1. Summary KPI Cards -->
+    <section aria-label="Key Performance Indicators" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Total Employees -->
+      <div class="exec-card rounded-2xl border p-5 shadow-xs flex items-center justify-between">
         <div>
-          <p class="kpi-label">Total Employees</p>
-          <p id="kpi-total" class="kpi-value">67</p>
-          <p class="kpi-sub">Masterlist Records</p>
+          <p class="text-xs font-semibold uppercase tracking-wider exec-muted">Total Employees</p>
+          <p id="kpi-total" class="text-3xl font-extrabold exec-title mt-1">67</p>
+          <p id="kpi-total-sub" class="text-xs exec-muted mt-1">Active Masterlist Records</p>
         </div>
-        <div class="kpi-icon" style="background-color:var(--accent-soft);color:var(--accent-text);border-color:var(--accent-soft-border);">EMP</div>
+        <div class="w-12 h-12 rounded-2xl exec-accent-pill border flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </div>
       </div>
 
-      <div class="card kpi-card">
+      <!-- Inside Accommodation -->
+      <div class="exec-card rounded-2xl border p-5 shadow-xs flex items-center justify-between">
         <div>
-          <p class="kpi-label">Inside Accommodation</p>
-          <p id="kpi-accom" class="kpi-value" style="color:var(--success-text);">67</p>
-          <p id="kpi-accom-sub" class="kpi-sub">100% Housed in Santa Ana</p>
+          <p class="text-xs font-semibold uppercase tracking-wider exec-muted">Inside Accommodation</p>
+          <p id="kpi-accom" class="text-3xl font-extrabold mt-1" style="color: var(--success-text);">67</p>
+          <p id="kpi-accom-sub" class="text-xs exec-muted mt-1">100% Housed in Santa Ana</p>
         </div>
-        <div class="kpi-icon" style="background-color:var(--success-soft);color:var(--success-text);border-color:var(--success-border);">ACC</div>
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border" style="background-color: var(--success-soft); color: var(--success-text); border-color: var(--success-border);">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </div>
       </div>
 
-      <div class="card kpi-card">
+      <!-- Key Distribution Complete (3 or 4 Keys) -->
+      <div class="exec-card rounded-2xl border p-5 shadow-xs flex items-center justify-between">
         <div>
-          <p class="kpi-label">All Keys Issued (3 or 4)</p>
-          <p id="kpi-keys" class="kpi-value" style="color:var(--info-text);">39</p>
-          <p id="kpi-keys-sub" class="kpi-sub">39 (3-Key) • 0 (4-Key)</p>
+          <p class="text-xs font-semibold uppercase tracking-wider exec-muted">All Keys Issued (3 or 4)</p>
+          <p id="kpi-keys" class="text-3xl font-extrabold mt-1" style="color: var(--info-text);">39</p>
+          <p id="kpi-keys-sub" class="text-xs exec-muted mt-1">Main Gate, Room/Villa & Cabinet</p>
         </div>
-        <div class="kpi-icon" style="background-color:var(--info-soft);color:var(--info-text);border-color:var(--info-border);">KEY</div>
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border" style="background-color: var(--info-soft); color: var(--info-text); border-color: var(--info-border);">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+        </div>
       </div>
 
-      <div class="card kpi-card">
+      <!-- Pending Acknowledgements -->
+      <div class="exec-card rounded-2xl border p-5 shadow-xs flex items-center justify-between">
         <div>
-          <p class="kpi-label">Pending Sign-Offs</p>
-          <p id="kpi-pending" class="kpi-value" style="color:var(--warn-text);">13</p>
-          <p class="kpi-sub">Awaiting Signed Acknowledgement</p>
+          <p class="text-xs font-semibold uppercase tracking-wider exec-muted">Pending Sign-Offs</p>
+          <p id="kpi-pending" class="text-3xl font-extrabold mt-1" style="color: var(--warn-text);">13</p>
+          <p id="kpi-pending-sub" class="text-xs exec-muted mt-1">Awaiting Signed Acknowledgement</p>
         </div>
-        <div class="kpi-icon" style="background-color:var(--warn-soft);color:var(--warn-text);border-color:var(--warn-border);">ACK</div>
-      </div>
-    </section>
-
-    <!-- Charts -->
-    <section aria-label="Workforce Analytics" class="charts-grid">
-      <div class="card">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">Headcount by Department</h2>
-            <p class="section-sub">Click any department bar to filter the table</p>
-          </div>
-          <span class="pill-badge">7 Units</span>
-        </div>
-        <div id="chart-departments"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">Accommodation by Property</h2>
-            <p class="section-sub">Click any property bar to filter residents</p>
-          </div>
-          <span class="status-pill status-ok">Santa Ana Sites</span>
-        </div>
-        <div id="chart-properties"></div>
-
-        <div class="gender-section">
-          <div class="gender-top">
-            <span>Workforce Gender Distribution</span>
-            <div id="gender-legend" class="gender-legend"></div>
-          </div>
-          <div class="gender-track">
-            <div id="gender-bar-female" style="width:65.7%;background-color:var(--gender-female);"></div>
-            <div id="gender-bar-male" style="width:34.3%;background-color:var(--gender-male);"></div>
-          </div>
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border" style="background-color: var(--warn-soft); color: var(--warn-text); border-color: var(--warn-border);">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
         </div>
       </div>
     </section>
 
-    <!-- Filters -->
-    <section aria-label="Search and Filters" class="card">
-      <div class="filter-grid">
-        <div class="filter-search">
-          <label for="filter-search" class="field-label">Search</label>
-          <input type="text" id="filter-search" class="input-control" placeholder="Search ID (K-0012), Name, Nickname, Position, Villa, Room..." />
+    <!-- 2. Visual Analytics Section -->
+    <section aria-label="Workforce Analytics" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Headcount by Department -->
+      <div class="exec-card rounded-2xl border p-6 shadow-xs">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-bold exec-title">Headcount by Department</h2>
+            <p class="text-xs exec-muted">Click any bar to filter the directory below</p>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-lg exec-subtle exec-muted">7 Units</span>
         </div>
+        <div id="chart-departments" class="space-y-3"></div>
+      </div>
+
+      <!-- Accommodation Breakdown & Gender Split -->
+      <div class="exec-card rounded-2xl border p-6 shadow-xs flex flex-col justify-between gap-6">
         <div>
-          <label for="filter-dept" class="field-label">Department</label>
-          <select id="filter-dept" class="select-control">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold exec-title">Accommodation by Property</h2>
+              <p class="text-xs exec-muted">Click a property to filter residents</p>
+            </div>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-lg border" style="background-color: var(--success-soft); color: var(--success-text); border-color: var(--success-border);">Santa Ana Sites</span>
+          </div>
+          <div id="chart-properties" class="space-y-3"></div>
+        </div>
+
+        <!-- Gender Split Bar -->
+        <div class="pt-4 border-t exec-border">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="text-sm font-bold exec-title">Workforce Gender Distribution</h3>
+            <div id="gender-legend" class="flex flex-wrap items-center gap-4 text-xs font-semibold"></div>
+          </div>
+          <div class="w-full h-3.5 rounded-full exec-subtle overflow-hidden flex">
+            <div id="gender-bar-female" class="h-full transition-all duration-500" style="width: 65.7%; background-color: var(--gender-female);"></div>
+            <div id="gender-bar-male" class="h-full transition-all duration-500" style="width: 34.3%; background-color: var(--gender-male);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive Filter & Search Bar -->
+    <section aria-label="Directory Filters" class="exec-card rounded-2xl border p-4 sm:p-5 shadow-xs space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- Search Input -->
+        <div class="md:col-span-5 relative">
+          <label for="filter-search" class="sr-only">Search employees</label>
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+            <svg class="w-4 h-4 exec-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input
+            type="text"
+            id="filter-search"
+            placeholder="Search ID (K-0012), Name, Nickname, Position, Room/Villa..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border exec-input text-sm transition"
+          />
+        </div>
+
+        <!-- Department Dropdown -->
+        <div class="md:col-span-2">
+          <label for="filter-dept" class="sr-only">Filter by Department</label>
+          <select id="filter-dept" class="w-full px-3 py-2.5 rounded-xl border exec-input text-sm cursor-pointer">
             <option value="ALL">All Departments</option>
           </select>
         </div>
-        <div>
-          <label for="filter-property" class="field-label">Property</label>
-          <select id="filter-property" class="select-control">
-            <option value="ALL">All Properties</option>
+
+        <!-- Property/Location Dropdown -->
+        <div class="md:col-span-3">
+          <label for="filter-property" class="sr-only">Filter by Property</label>
+          <select id="filter-property" class="w-full px-3 py-2.5 rounded-xl border exec-input text-sm cursor-pointer">
+            <option value="ALL">All Properties / Locations</option>
             <option value="Villa Zenitram Resort">Villa Zenitram Resort</option>
             <option value="Northeastern Suite">Northeastern Suite</option>
             <option value="3 Storey Bldg SamokSamok">3 Storey Bldg SamokSamok</option>
             <option value="Other">Other / Outside Accom</option>
           </select>
         </div>
-        <div>
-          <label for="filter-ack" class="field-label">Acknowledgement</label>
-          <select id="filter-ack" class="select-control">
+
+        <!-- Acknowledgement Status Filter -->
+        <div class="md:col-span-2">
+          <label for="filter-ack" class="sr-only">Filter by Acknowledgement Status</label>
+          <select id="filter-ack" class="w-full px-3 py-2.5 rounded-xl border exec-input text-sm cursor-pointer">
             <option value="ALL">All Sign-Off Status</option>
             <option value="COMPLETED">Completed / Signed</option>
             <option value="PENDING">Pending Sign-Off</option>
@@ -1048,107 +480,149 @@
         </div>
       </div>
 
-      <div class="filter-footer">
-        <div>
-          Showing <strong id="showing-count" style="color:var(--text-primary);">67</strong> of <strong id="total-count-label" style="color:var(--text-primary);">67</strong> employees
-          <span id="active-filter-badge" class="pill-badge hidden" style="margin-left:8px;">Filters active</span>
+      <!-- Active Filter Bar / Quick Status -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t exec-border text-xs exec-muted">
+        <div class="flex items-center gap-2">
+          <span>Showing <strong id="showing-count" class="exec-title">67</strong> of <strong id="total-count-label" class="exec-title">67</strong> employees</span>
+          <span id="active-filter-badge" class="hidden px-2 py-0.5 rounded-md border exec-accent-pill font-medium">Filters active</span>
         </div>
-        <button type="button" id="btn-clear-filters" class="link-btn">Clear all filters</button>
+        <button id="btn-clear-filters" type="button" class="exec-link hover:underline font-semibold transition cursor-pointer">
+          Clear all filters
+        </button>
       </div>
     </section>
 
-    <!-- Table -->
-    <section aria-label="Employee Masterlist Table" class="card table-card">
-      <div class="table-wrap">
-        <table>
+    <!-- 4. Masterlist Table -->
+    <section aria-label="Employee Masterlist Table" class="exec-card rounded-2xl border shadow-xs overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
           <thead>
-            <tr>
-              <th data-sort="id">Employee ID <span class="sort-indicator">↕</span></th>
-              <th data-sort="name">Full Name &amp; Nickname <span class="sort-indicator">↕</span></th>
-              <th data-sort="dept">Department &amp; Position <span class="sort-indicator">↕</span></th>
-              <th data-sort="property">Accommodation &amp; Unit <span class="sort-indicator">↕</span></th>
-              <th data-sort="movedIn">Moved-In <span class="sort-indicator">↕</span></th>
-              <th data-sort="items">Keys / Items <span class="sort-indicator">↕</span></th>
-              <th data-sort="ack">Acknowledgement <span class="sort-indicator">↕</span></th>
-              <th class="no-sort">Actions</th>
+            <tr class="exec-subtle border-b exec-border text-xs font-bold uppercase tracking-wider exec-muted">
+              <th data-sort="id" class="py-3.5 px-4 cursor-pointer hover:opacity-80 select-none whitespace-nowrap">
+                <div class="flex items-center gap-1">Employee ID <span class="sort-indicator opacity-60">↕</span></div>
+              </th>
+              <th data-sort="name" class="py-3.5 px-4 cursor-pointer hover:opacity-80 select-none">
+                <div class="flex items-center gap-1">Full Name & Nickname <span class="sort-indicator opacity-60">↕</span></div>
+              </th>
+              <th data-sort="dept" class="py-3.5 px-4 cursor-pointer hover:opacity-80 select-none">
+                <div class="flex items-center gap-1">Department & Position <span class="sort-indicator opacity-60">↕</span></div>
+              </th>
+              <th data-sort="property" class="py-3.5 px-4 cursor-pointer hover:opacity-80 select-none">
+                <div class="flex items-center gap-1">Accommodation & Room/Villa <span class="sort-indicator opacity-60">↕</span></div>
+              </th>
+              <th data-sort="movedIn" class="py-3.5 px-4 cursor-pointer hover:opacity-80 select-none whitespace-nowrap">
+                <div class="flex items-center gap-1">Moved-In <span class="sort-indicator opacity-60">↕</span></div>
+              </th>
+              <th data-sort="items" class="py-3.5 px-4 cursor-pointer hover:opacity-80 select-none whitespace-nowrap">
+                <div class="flex items-center gap-1">Keys / Items <span class="sort-indicator opacity-60">↕</span></div>
+              </th>
+              <th data-sort="ack" class="py-3.5 px-4 cursor-pointer hover:opacity-80 select-none whitespace-nowrap">
+                <div class="flex items-center gap-1">Acknowledgement <span class="sort-indicator opacity-60">↕</span></div>
+              </th>
+              <th class="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
-          <tbody id="masterlist-tbody"></tbody>
+          <tbody id="masterlist-tbody" class="divide-y exec-border text-sm"></tbody>
         </table>
       </div>
 
-      <div id="empty-state" class="empty-box hidden">
-        <h3>No matching employee records</h3>
-        <p>Try adjusting your search keywords or clearing active filters.</p>
-        <button type="button" id="btn-empty-reset" class="btn btn-primary btn-sm">Reset All Filters</button>
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden py-14 px-6 text-center">
+        <div class="w-12 h-12 rounded-2xl exec-subtle exec-muted flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold exec-title">No matching employee records</h3>
+        <p class="text-sm exec-muted mt-1 max-w-md mx-auto">Try adjusting your search keywords or clearing the department, property, or status filters.</p>
+        <button id="btn-empty-reset" type="button" class="mt-4 px-4 py-2 rounded-xl exec-btn-primary text-xs font-semibold transition cursor-pointer">
+          Reset All Filters
+        </button>
       </div>
     </section>
   </main>
 
-  <!-- Slide-over Profile Editor -->
-  <div id="profile-drawer-backdrop" class="backdrop hidden"></div>
-  <aside id="profile-drawer" aria-label="Edit Employee Profile" class="drawer hidden">
-    <div class="drawer-header">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span id="drawer-emp-id" class="emp-id-code">K-0001</span>
-        <span style="font-size:12px;font-weight:600;opacity:0.85;">EDIT EMPLOYEE PROFILE</span>
+  <!-- 5. Slide-Over Employee Profile Card & Full Field Editor -->
+  <div id="profile-drawer-backdrop" class="fixed inset-0 bg-slate-950/45 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  <aside id="profile-drawer" aria-label="Employee Profile Card and Editor" class="fixed inset-y-0 right-0 max-w-xl w-full exec-card shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l exec-border">
+    <!-- Drawer Header -->
+    <div class="px-6 py-4 flex items-center justify-between shrink-0" style="background-color: var(--drawer-head-bg); color: var(--drawer-head-text);">
+      <div class="flex items-center gap-2.5">
+        <span id="drawer-emp-id" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-mono text-xs font-bold">K-0001</span>
+        <span class="text-xs uppercase tracking-wider opacity-75 font-semibold">Edit Employee Profile</span>
       </div>
-      <button type="button" id="btn-close-drawer" class="btn btn-secondary btn-sm" aria-label="Close drawer">✕</button>
+      <button id="btn-close-drawer" type="button" class="p-2 rounded-xl opacity-75 hover:opacity-100 hover:bg-white/10 transition cursor-pointer" aria-label="Close profile drawer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
     </div>
 
-    <div class="drawer-body">
-      <div class="preview-banner">
-        <div id="drawer-avatar" class="avatar-circle" style="width:52px;height:52px;font-size:16px;background-color:var(--accent);">MD</div>
-        <div style="min-width:0;flex:1;">
-          <h2 id="drawer-fullname" style="margin:0;font-size:17px;color:var(--text-primary);">Mark Joseph Espina Dain</h2>
-          <p id="drawer-nickname" style="margin:3px 0 6px;font-size:12px;color:var(--text-muted);">Nickname: Mj • Male</p>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-            <span id="drawer-dept-badge" class="pill-badge">Finance</span>
-            <span id="drawer-pos-badge" style="font-size:12px;color:var(--text-muted);">Finance Analyst</span>
+    <!-- Drawer Body -->
+    <div id="drawer-content" class="flex-1 overflow-y-auto p-6 space-y-6">
+      <!-- Live Identity Preview Banner -->
+      <div class="flex items-center gap-4 p-4 rounded-2xl border exec-border exec-subtle">
+        <div id="drawer-avatar" class="w-16 h-16 rounded-2xl exec-accent-icon flex items-center justify-center text-xl font-extrabold shrink-0 shadow-xs">
+          MD
+        </div>
+        <div class="min-w-0 flex-1">
+          <h2 id="drawer-fullname" class="text-lg font-bold exec-title truncate">Mark Joseph Espina Dain</h2>
+          <p id="drawer-nickname" class="text-xs exec-muted mt-0.5">Nickname: <span class="font-semibold" style="color: var(--text-primary);">Mj</span> • <span>Male</span></p>
+          <div class="flex flex-wrap items-center gap-2 mt-2">
+            <span id="drawer-dept-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border exec-accent-pill">Finance</span>
+            <span id="drawer-pos-badge" class="text-xs font-medium exec-muted">Finance Analyst</span>
           </div>
         </div>
       </div>
 
-      <div>
-        <span class="group-label">Identity &amp; Employment (Record <span id="drawer-no">#1</span>)</span>
-        <div class="field-group">
-          <div class="row-3">
+      <!-- Section 1: Editable Identity & Employment Details -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider exec-muted">Identity & Employment Details (Editable)</h3>
+        <div class="rounded-2xl border exec-border p-4 space-y-3.5 text-sm">
+          <div class="flex items-center justify-between text-xs exec-muted pb-2 border-b exec-border">
+            <span>Record No.: <strong id="drawer-no" class="exec-title">#1</strong></span>
+            <span class="font-semibold flex items-center gap-1.5" style="color: var(--success-text);">
+              <span class="w-2 h-2 rounded-full" style="background-color: var(--success-text);"></span> Active Masterlist
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label for="edit-id" class="field-label">Employee ID</label>
-              <input type="text" id="edit-id" class="input-control" />
+              <label for="edit-id" class="block text-xs font-semibold exec-muted">Employee ID</label>
+              <input type="text" id="edit-id" placeholder="e.g. K-0068" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border exec-input-soft text-xs font-mono font-semibold" />
             </div>
             <div>
-              <label for="edit-nickname" class="field-label">Nick Name</label>
-              <input type="text" id="edit-nickname" class="input-control" />
+              <label for="edit-nickname" class="block text-xs font-semibold exec-muted">Nick Name</label>
+              <input type="text" id="edit-nickname" placeholder="Nickname" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border exec-input-soft text-xs font-semibold" />
             </div>
             <div>
-              <label for="edit-gender" class="field-label">Gender</label>
-              <select id="edit-gender" class="select-control">
+              <label for="edit-gender" class="block text-xs font-semibold exec-muted">Gender</label>
+              <select id="edit-gender" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border exec-input-soft text-xs font-semibold cursor-pointer">
                 <option value="Female">Female</option>
                 <option value="Male">Male</option>
               </select>
             </div>
           </div>
 
-          <div class="row-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label for="edit-firstname" class="field-label">First Name</label>
-              <input type="text" id="edit-firstname" class="input-control" />
+              <label for="edit-firstname" class="block text-xs font-semibold exec-muted">First Name</label>
+              <input type="text" id="edit-firstname" placeholder="First name" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border exec-input-soft text-xs font-semibold" />
             </div>
             <div>
-              <label for="edit-middlename" class="field-label">Middle Name</label>
-              <input type="text" id="edit-middlename" class="input-control" />
+              <label for="edit-middlename" class="block text-xs font-semibold exec-muted">Middle Name</label>
+              <input type="text" id="edit-middlename" placeholder="Middle name" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border exec-input-soft text-xs font-semibold" />
             </div>
             <div>
-              <label for="edit-lastname" class="field-label">Last Name</label>
-              <input type="text" id="edit-lastname" class="input-control" />
+              <label for="edit-lastname" class="block text-xs font-semibold exec-muted">Last Name</label>
+              <input type="text" id="edit-lastname" placeholder="Last name" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border exec-input-soft text-xs font-semibold" />
             </div>
           </div>
 
-          <div class="row-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="edit-dept" class="field-label">Department</label>
-              <select id="edit-dept" class="select-control">
+              <label for="edit-dept" class="block text-xs font-semibold exec-muted">Department</label>
+              <select id="edit-dept" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border exec-input-soft text-xs font-semibold cursor-pointer">
                 <option value="Surveillance">Surveillance</option>
                 <option value="Finance">Finance</option>
                 <option value="Audit">Audit</option>
@@ -1159,39 +633,40 @@
               </select>
             </div>
             <div>
-              <label for="edit-pos" class="field-label">Position</label>
-              <input type="text" id="edit-pos" class="input-control" />
+              <label for="edit-pos" class="block text-xs font-semibold exec-muted">Position / Role</label>
+              <input type="text" id="edit-pos" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border exec-input-soft text-xs font-semibold" />
             </div>
           </div>
         </div>
       </div>
 
-      <div>
-        <span class="group-label">Accommodation &amp; Onboarding</span>
-        <div class="field-group">
-          <div class="row-2">
+      <!-- Section 2: Accommodation & Onboarding Logistics -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider exec-muted">Accommodation & Onboarding Logistics (Editable)</h3>
+        <div class="rounded-2xl border exec-border p-4 space-y-4 text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="edit-accom-status" class="field-label">Accommodation Status</label>
-              <select id="edit-accom-status" class="select-control">
+              <label for="edit-accom-status" class="block text-xs font-semibold exec-muted">Accommodation Status</label>
+              <select id="edit-accom-status" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border exec-input-soft text-xs font-semibold cursor-pointer">
                 <option value="Inside Accom">Inside Accom</option>
                 <option value="Outside Accom">Outside Accom</option>
               </select>
             </div>
             <div>
-              <label for="edit-moved-in" class="field-label">Moved-In Date</label>
-              <input type="date" id="edit-moved-in" class="input-control" />
+              <label for="edit-moved-in" class="block text-xs font-semibold exec-muted">Moved-In Date</label>
+              <input type="date" id="edit-moved-in" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border exec-input-soft text-xs font-semibold" />
             </div>
           </div>
 
           <div>
-            <label for="edit-address" class="field-label">Accommodation Address</label>
-            <textarea id="edit-address" rows="2" class="textarea-control"></textarea>
+            <label for="edit-address" class="block text-xs font-semibold exec-muted">Full Accommodation Address</label>
+            <textarea id="edit-address" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl border exec-input-soft text-xs"></textarea>
           </div>
 
-          <div class="row-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="edit-items" class="field-label">Items Received</label>
-              <select id="edit-items" class="select-control">
+              <label for="edit-items" class="block text-xs font-semibold exec-muted">Items Received (Onboarding)</label>
+              <select id="edit-items" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border exec-input-soft text-xs font-semibold cursor-pointer">
                 <option value="Received all 4 Keys">Received all 4 Keys</option>
                 <option value="Received all 3 Keys">Received all 3 Keys</option>
                 <option value="Main Gate Key">Main Gate Key</option>
@@ -1202,8 +677,8 @@
               </select>
             </div>
             <div>
-              <label for="edit-asset" class="field-label">Asset Received</label>
-              <select id="edit-asset" class="select-control">
+              <label for="edit-asset" class="block text-xs font-semibold exec-muted">Company Asset Issued</label>
+              <select id="edit-asset" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border exec-input-soft text-xs font-semibold cursor-pointer">
                 <option value="None/ Not Specified">None/ Not Specified</option>
                 <option value="Pocket wifi">Pocket wifi</option>
                 <option value="Simcard">Simcard</option>
@@ -1214,76 +689,87 @@
           </div>
 
           <div>
-            <label for="edit-ack" class="field-label">Signed Onboarding Acknowledgement</label>
-            <input type="text" id="edit-ack" class="input-control" />
+            <label for="edit-ack" class="block text-xs font-semibold exec-muted">Signed Onboarding Acknowledgement</label>
+            <input type="text" id="edit-ack" class="mt-1 w-full px-3 py-2 rounded-xl border exec-input-soft text-xs font-semibold" placeholder="e.g. Room 205-complete or Pending" />
           </div>
 
           <div>
-            <label for="edit-notes" class="field-label">Remarks / Notes</label>
-            <textarea id="edit-notes" rows="2" class="textarea-control" placeholder="Add remarks or key notes..."></textarea>
+            <label for="edit-notes" class="block text-xs font-semibold exec-muted">Admin / HR Remarks & Notes</label>
+            <textarea id="edit-notes" rows="2" placeholder="Add internal logistics notes, key replacement logs, or onboarding remarks..." class="mt-1 w-full px-3 py-2 rounded-xl border exec-input-soft text-xs"></textarea>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="drawer-footer">
-      <button type="button" id="btn-delete-employee" class="btn btn-danger btn-sm">Delete</button>
-      <div style="display:flex;gap:8px;">
-        <button type="button" id="btn-drawer-cancel" class="btn btn-secondary btn-sm">Close</button>
-        <button type="button" id="btn-drawer-save" class="btn btn-primary btn-sm">Save Changes</button>
+    <!-- Drawer Footer -->
+    <div class="px-6 py-4 exec-subtle border-t exec-border flex items-center justify-between gap-3 shrink-0">
+      <button id="btn-delete-employee" type="button" class="px-3.5 py-2.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+        Delete
+      </button>
+      <div class="flex items-center gap-2.5">
+        <button id="btn-drawer-cancel" type="button" class="px-4 py-2.5 rounded-xl border exec-btn-secondary text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Close
+        </button>
+        <button id="btn-drawer-save" type="button" class="px-5 py-2.5 rounded-xl exec-btn-primary text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer">
+          Save Changes
+        </button>
       </div>
     </div>
   </aside>
 
-  <!-- Add Employee Modal -->
-  <div id="add-modal" class="modal-wrap hidden">
-    <div class="modal-box">
-      <div class="modal-header">
+  <!-- 6. Add Employee Modal -->
+  <div id="add-modal-backdrop" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="exec-card rounded-2xl border shadow-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b exec-border flex items-center justify-between exec-subtle">
         <div>
-          <h2 style="margin:0;font-size:17px;color:var(--text-primary);">Add New Employee Record</h2>
-          <p style="margin:2px 0 0;font-size:12px;color:var(--text-muted);">Saved locally in your browser storage</p>
+          <h2 class="text-lg font-bold exec-title">Add New Employee Record</h2>
+          <p class="text-xs exec-muted">Enter personal, employment, and Santa Ana accommodation details</p>
         </div>
-        <button type="button" id="btn-close-add" class="btn btn-secondary btn-sm" aria-label="Close modal">✕</button>
+        <button id="btn-close-add" type="button" class="p-2 rounded-xl exec-muted hover:opacity-80 transition cursor-pointer" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
       </div>
 
-      <form id="add-employee-form" class="modal-body">
-        <div class="row-3">
+      <form id="add-employee-form" class="p-6 overflow-y-auto space-y-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label for="new-id" class="field-label">Employee ID *</label>
-            <input type="text" id="new-id" required class="input-control" placeholder="K-0068" />
+            <label for="new-id" class="block text-xs font-semibold exec-muted mb-1">Employee ID *</label>
+            <input type="text" id="new-id" required placeholder="K-0068" class="w-full px-3 py-2 rounded-xl border exec-input text-sm" />
           </div>
           <div>
-            <label for="new-nickname" class="field-label">Nick Name</label>
-            <input type="text" id="new-nickname" class="input-control" placeholder="Nickname" />
+            <label for="new-nickname" class="block text-xs font-semibold exec-muted mb-1">Nick Name</label>
+            <input type="text" id="new-nickname" placeholder="e.g. Alex" class="w-full px-3 py-2 rounded-xl border exec-input text-sm" />
           </div>
           <div>
-            <label for="new-gender" class="field-label">Gender *</label>
-            <select id="new-gender" class="select-control">
+            <label for="new-gender" class="block text-xs font-semibold exec-muted mb-1">Gender *</label>
+            <select id="new-gender" class="w-full px-3 py-2 rounded-xl border exec-input text-sm cursor-pointer">
               <option value="Female">Female</option>
               <option value="Male">Male</option>
             </select>
           </div>
         </div>
 
-        <div class="row-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label for="new-firstname" class="field-label">First Name *</label>
-            <input type="text" id="new-firstname" required class="input-control" placeholder="First name" />
+            <label for="new-firstname" class="block text-xs font-semibold exec-muted mb-1">First Name *</label>
+            <input type="text" id="new-firstname" required placeholder="Juan" class="w-full px-3 py-2 rounded-xl border exec-input text-sm" />
           </div>
           <div>
-            <label for="new-middlename" class="field-label">Middle Name</label>
-            <input type="text" id="new-middlename" class="input-control" placeholder="Middle name" />
+            <label for="new-middlename" class="block text-xs font-semibold exec-muted mb-1">Middle Name</label>
+            <input type="text" id="new-middlename" placeholder="Santos" class="w-full px-3 py-2 rounded-xl border exec-input text-sm" />
           </div>
           <div>
-            <label for="new-lastname" class="field-label">Last Name *</label>
-            <input type="text" id="new-lastname" required class="input-control" placeholder="Last name" />
+            <label for="new-lastname" class="block text-xs font-semibold exec-muted mb-1">Last Name *</label>
+            <input type="text" id="new-lastname" required placeholder="Dela Cruz" class="w-full px-3 py-2 rounded-xl border exec-input text-sm" />
           </div>
         </div>
 
-        <div class="row-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="new-dept" class="field-label">Department</label>
-            <select id="new-dept" class="select-control">
+            <label for="new-dept" class="block text-xs font-semibold exec-muted mb-1">Department</label>
+            <select id="new-dept" class="w-full px-3 py-2 rounded-xl border exec-input text-sm cursor-pointer">
               <option value="Surveillance">Surveillance</option>
               <option value="Finance">Finance</option>
               <option value="Audit">Audit</option>
@@ -1294,34 +780,34 @@
             </select>
           </div>
           <div>
-            <label for="new-pos" class="field-label">Position</label>
-            <input type="text" id="new-pos" class="input-control" placeholder="Role / Position" />
+            <label for="new-pos" class="block text-xs font-semibold exec-muted mb-1">Position</label>
+            <input type="text" id="new-pos" placeholder="e.g. Junior Surveillance Officer" class="w-full px-3 py-2 rounded-xl border exec-input text-sm" />
           </div>
         </div>
 
-        <div class="row-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="new-accom-status" class="field-label">Accommodation Status</label>
-            <select id="new-accom-status" class="select-control">
+            <label for="new-accom-status" class="block text-xs font-semibold exec-muted mb-1">Accommodation Status</label>
+            <select id="new-accom-status" class="w-full px-3 py-2 rounded-xl border exec-input text-sm cursor-pointer">
               <option value="Inside Accom">Inside Accom</option>
               <option value="Outside Accom">Outside Accom</option>
             </select>
           </div>
           <div>
-            <label for="new-moved-in" class="field-label">Moved-In Date</label>
-            <input type="date" id="new-moved-in" value="2026-12-01" class="input-control" />
+            <label for="new-moved-in" class="block text-xs font-semibold exec-muted mb-1">Moved-In Date</label>
+            <input type="date" id="new-moved-in" value="2026-12-01" class="w-full px-3 py-2 rounded-xl border exec-input text-sm" />
           </div>
         </div>
 
         <div>
-          <label for="new-address" class="field-label">Accommodation Address</label>
-          <input type="text" id="new-address" class="input-control" placeholder="Room / Villa, Property, Santa Ana, Cagayan" />
+          <label for="new-address" class="block text-xs font-semibold exec-muted mb-1">Accommodation Address</label>
+          <input type="text" id="new-address" placeholder="e.g. Room 105 Northeastern Suite, Palmera Street, Santa Ana, 3514 Cagayan" class="w-full px-3 py-2 rounded-xl border exec-input text-sm" />
         </div>
 
-        <div class="row-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label for="new-items" class="field-label">Keys / Items</label>
-            <select id="new-items" class="select-control">
+            <label for="new-items" class="block text-xs font-semibold exec-muted mb-1">Keys / Items</label>
+            <select id="new-items" class="w-full px-3 py-2 rounded-xl border exec-input text-sm cursor-pointer">
               <option value="Received all 4 Keys">Received all 4 Keys</option>
               <option value="Received all 3 Keys">Received all 3 Keys</option>
               <option value="Main Gate Key">Main Gate Key</option>
@@ -1332,8 +818,8 @@
             </select>
           </div>
           <div>
-            <label for="new-asset" class="field-label">Asset Issued</label>
-            <select id="new-asset" class="select-control">
+            <label for="new-asset" class="block text-xs font-semibold exec-muted mb-1">Asset Issued</label>
+            <select id="new-asset" class="w-full px-3 py-2 rounded-xl border exec-input text-sm cursor-pointer">
               <option value="None/ Not Specified">None/ Not Specified</option>
               <option value="Pocket wifi">Pocket wifi</option>
               <option value="Simcard">Simcard</option>
@@ -1342,19 +828,23 @@
             </select>
           </div>
           <div>
-            <label for="new-ack" class="field-label">Acknowledgement</label>
-            <input type="text" id="new-ack" value="Pending" class="input-control" />
+            <label for="new-ack" class="block text-xs font-semibold exec-muted mb-1">Acknowledgement</label>
+            <input type="text" id="new-ack" value="Pending" class="w-full px-3 py-2 rounded-xl border exec-input text-sm" />
           </div>
         </div>
 
         <div>
-          <label for="new-notes" class="field-label">Remarks / Notes</label>
-          <input type="text" id="new-notes" class="input-control" placeholder="Optional remarks" />
+          <label for="new-notes" class="block text-xs font-semibold exec-muted mb-1">Remarks / Notes</label>
+          <input type="text" id="new-notes" placeholder="Optional onboarding or key remarks" class="w-full px-3 py-2 rounded-xl border exec-input text-sm" />
         </div>
 
-        <div class="modal-actions">
-          <button type="button" id="btn-cancel-add" class="btn btn-secondary">Cancel</button>
-          <button type="submit" class="btn btn-primary">Add to Masterlist</button>
+        <div class="pt-3 border-t exec-border flex items-center justify-end gap-3">
+          <button type="button" id="btn-cancel-add" class="px-4 py-2.5 rounded-xl border exec-btn-secondary text-sm font-semibold transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl exec-btn-primary text-sm font-semibold shadow-xs transition cursor-pointer">
+            Add to Masterlist
+          </button>
         </div>
       </form>
     </div>
@@ -1363,8 +853,8 @@
   <script>
     const INITIAL_EMPLOYEES = [{"no": 1, "id": "K-0001", "lastName": "Dain", "firstName": "Mark Joseph", "middleName": "Espina", "nickName": "Mj", "gender": "Male", "dept": "Finance", "pos": "Finance Analyst", "accomStatus": "Inside Accom", "movedIn": "2006-08-11", "address": "Room 205 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 205-complete", "notes": ""}, {"no": 2, "id": "K-0002", "lastName": "Felicitas", "firstName": "Jeralyn", "middleName": "Pole", "nickName": "Jeralyn", "gender": "Female", "dept": "Audit", "pos": "Junior Auditor", "accomStatus": "Inside Accom", "movedIn": "2026-08-09", "address": "Room 104 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 104_complete", "notes": ""}, {"no": 3, "id": "K-0003", "lastName": "Flores", "firstName": "Melanie April", "middleName": "Alili", "nickName": "Melanie", "gender": "Female", "dept": "Audit", "pos": "Junior Auditor", "accomStatus": "Inside Accom", "movedIn": "2026-08-09", "address": "Room 104 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 104_complete", "notes": ""}, {"no": 4, "id": "K-0004", "lastName": "Jazul", "firstName": "Lyza Marie", "middleName": "Maldia", "nickName": "Lyza", "gender": "Female", "dept": "Audit", "pos": "Junior Auditor", "accomStatus": "Inside Accom", "movedIn": "2026-08-09", "address": "Room 104 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 104_complete", "notes": ""}, {"no": 5, "id": "K-0005", "lastName": "Tapalla", "firstName": "Jenny", "middleName": "Aguila", "nickName": "Jenny", "gender": "Female", "dept": "Finance", "pos": "Finance Analyst", "accomStatus": "Inside Accom", "movedIn": "2026-08-16", "address": "Room 102 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 102_complete", "notes": ""}, {"no": 6, "id": "K-0006", "lastName": "Cual", "firstName": "Jessica", "middleName": "Mulinyawe", "nickName": "Jessica", "gender": "Female", "dept": "Finance", "pos": "Finance Analyst", "accomStatus": "Inside Accom", "movedIn": "2026-08-25", "address": "Room 101 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 101", "notes": ""}, {"no": 7, "id": "K-0007", "lastName": "De Los Reyes", "firstName": "Anafe", "middleName": "Espartero", "nickName": "Anafe", "gender": "Female", "dept": "Finance", "pos": "Finance Analyst", "accomStatus": "Inside Accom", "movedIn": "2026-08-25", "address": "Room 208 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 208_complete", "notes": ""}, {"no": 8, "id": "K-0008", "lastName": "Dumapal", "firstName": "Krizia Marie", "middleName": "San Gabriel", "nickName": "Krizia", "gender": "Female", "dept": "Finance", "pos": "Finance Analyst", "accomStatus": "Inside Accom", "movedIn": "2026-08-25", "address": "Room 101 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 101", "notes": ""}, {"no": 9, "id": "K-0009", "lastName": "Co", "firstName": "Marvin Anjello", "middleName": "Bondoc", "nickName": "Marco", "gender": "Male", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-08-31", "address": "Villa 3 (Small House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #3 _ Small House_ complete", "notes": ""}, {"no": 10, "id": "K-0010", "lastName": "Lleva", "firstName": "Regie May", "middleName": "Dela Torre", "nickName": "Regie", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-08-31", "address": "Villa 3 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "Pocket wifi", "ack": "Pending", "notes": ""}, {"no": 11, "id": "K-0012", "lastName": "Ferrer", "firstName": "Rodel", "middleName": "Sambajon", "nickName": "Rodel", "gender": "Male", "dept": "General Affairs", "pos": "Admin Officer", "accomStatus": "Inside Accom", "movedIn": "2026-08-25", "address": "Villa 3 (Small House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #3 _ Small House_ complete", "notes": ""}, {"no": 12, "id": "K-0013", "lastName": "Abaygar", "firstName": "Aj Farah Lizley", "middleName": "Albacin", "nickName": "AJ", "gender": "Female", "dept": "Audit", "pos": "Junior Auditor", "accomStatus": "Inside Accom", "movedIn": "2026-09-01", "address": "Room 103 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippine", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 103", "notes": ""}, {"no": 13, "id": "K-0014", "lastName": "Merza", "firstName": "Danica Joy", "middleName": "Laurente", "nickName": "Danica", "gender": "Female", "dept": "Audit", "pos": "Junior Auditor", "accomStatus": "Inside Accom", "movedIn": "2026-09-01", "address": "Room 103 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippine", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 103", "notes": ""}, {"no": 14, "id": "K-0015", "lastName": "Vegiga", "firstName": "Macky Boy", "middleName": "Raguindin", "nickName": "Macky", "gender": "Male", "dept": "Finance", "pos": "Finance Analyst", "accomStatus": "Inside Accom", "movedIn": "2026-09-02", "address": "Room 205 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 205-complete", "notes": ""}, {"no": 15, "id": "K-0016", "lastName": "Arendela", "firstName": "Rowena", "middleName": "Oranio", "nickName": "Rowena", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-20", "address": "Villa 4 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #4_ Big House_complete", "notes": ""}, {"no": 16, "id": "K-0017", "lastName": "Bati", "firstName": "Diane Joyce", "middleName": "Tongohan", "nickName": "Diane Joyce", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-19", "address": "Villa 4 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #4_ Big House_complete", "notes": ""}, {"no": 17, "id": "K-0018", "lastName": "Casila", "firstName": "Ge Lea", "middleName": "Ardaniel", "nickName": "Ge Lea", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-19", "address": "Villa 4 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #4_ Big House_complete", "notes": ""}, {"no": 18, "id": "K-0019", "lastName": "Ceballos", "firstName": "Stella Marie", "middleName": "Casanova", "nickName": "Stella Marie", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-20", "address": "Villa 5 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 19, "id": "K-0020", "lastName": "Gamboa", "firstName": "Crystal Joy", "middleName": "Lao", "nickName": "Crystal Joy", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-19", "address": "Villa 5 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 20, "id": "K-0021", "lastName": "Guillermo", "firstName": "Reah Abigail", "middleName": "Uy", "nickName": "Reah Abigail", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-20", "address": "Villa 5 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 21, "id": "K-0022", "lastName": "Miranda", "firstName": "Ayssel", "middleName": "Rebonquin", "nickName": "Ayssel", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-19", "address": "Villa 5 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 22, "id": "K-0023", "lastName": "Ponce", "firstName": "Quennie", "middleName": "Sanchez", "nickName": "Quennie", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-20", "address": "Villa 5 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 23, "id": "K-0024", "lastName": "Samar", "firstName": "Raymart Jake", "middleName": "Barayoga", "nickName": "Raymart Jake", "gender": "Male", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-13", "address": "Villa 1 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Signed & Uploaded (Drive)", "notes": ""}, {"no": 24, "id": "K-0025", "lastName": "Silos", "firstName": "Mark Francis", "middleName": "Requerque", "nickName": "Mark Francis", "gender": "Male", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-13", "address": "Villa 1 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Signed & Uploaded (Drive)", "notes": ""}, {"no": 25, "id": "K-0026", "lastName": "Testa", "firstName": "Dwight", "middleName": "Testa", "nickName": "Dwight", "gender": "Male", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-13", "address": "Villa 1 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Signed & Uploaded (Drive)", "notes": ""}, {"no": 26, "id": "K-0043", "lastName": "Alvez", "firstName": "Dan Michael", "middleName": "Sayson", "nickName": "Dan Michael", "gender": "Male", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-24", "address": "Villa 1 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #1 _ Big House- complete", "notes": ""}, {"no": 27, "id": "K-0044", "lastName": "Cascano", "firstName": "Daisyrie", "middleName": "Cabahug", "nickName": "Daisyrie", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-24", "address": "Villa 5 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 28, "id": "K-0045", "lastName": "Erna", "firstName": "Mary Grace", "middleName": "Saladas", "nickName": "Mary Grace", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-24", "address": "Villa 4 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #4_ Big House_complete", "notes": ""}, {"no": 29, "id": "K-0046", "lastName": "Aborque", "firstName": "Aileen Joy", "middleName": "Castro", "nickName": "Aileen Joy", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-10-02", "address": "Villa 2 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 30, "id": "K-0040", "lastName": "Fomador", "firstName": "Era Mae", "middleName": "S.", "nickName": "Era", "gender": "Female", "dept": "Treasury", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Room 208 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 208_complete", "notes": ""}, {"no": 31, "id": "K-0041", "lastName": "Pinca", "firstName": "Anne Chhristine", "middleName": "", "nickName": "Anne", "gender": "Female", "dept": "Treasury", "pos": "Assistant Supervisor", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Room 206 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 206_complete", "notes": ""}, {"no": 32, "id": "K-0042", "lastName": "Victoria", "firstName": "Nerissa Grace", "middleName": "", "nickName": "Neri", "gender": "Female", "dept": "Treasury", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Room 208 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 208_complete", "notes": ""}, {"no": 33, "id": "K-0038", "lastName": "Altajeros", "firstName": "Judy Ann", "middleName": "", "nickName": "Judy", "gender": "Female", "dept": "Treasury", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Room 208 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 208_complete", "notes": ""}, {"no": 34, "id": "K-0039", "lastName": "Andales", "firstName": "Rose Ann", "middleName": "", "nickName": "Rose", "gender": "Female", "dept": "Treasury", "pos": "Assistant Team Leader", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Room 206 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 206_complete", "notes": ""}, {"no": 35, "id": "K-0056", "lastName": "Ugot", "firstName": "Arvin", "middleName": "Loraza", "nickName": "", "gender": "Male", "dept": "Surveillance", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-04", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 36, "id": "K-0057", "lastName": "Sebastian", "firstName": "Kevin", "middleName": "Tollo", "nickName": "", "gender": "Male", "dept": "Surveillance", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-04", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 37, "id": "K-0058", "lastName": "Duque", "firstName": "Robert Lee", "middleName": "Bayaca", "nickName": "", "gender": "Male", "dept": "Surveillance", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-04", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 38, "id": "K-0059", "lastName": "Solis", "firstName": "Mark James", "middleName": "Inovejas", "nickName": "", "gender": "Male", "dept": "Surveillance", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-04", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 39, "id": "K-0060", "lastName": "Pamittan", "firstName": "Earl Irvin", "middleName": "Simbanan", "nickName": "", "gender": "Male", "dept": "Surveillance", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-04", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 40, "id": "K-0055", "lastName": "Abuan", "firstName": "Rose Jane", "middleName": "Calimag", "nickName": "Rosie", "gender": "Female", "dept": "HR", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-02", "address": "Villa 3 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #3_ Big House- compelte", "notes": ""}, {"no": 41, "id": "K-0027", "lastName": "Carit", "firstName": "Hiede", "middleName": "Balitos", "nickName": "Hiede", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-22", "address": "Villa 2 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #2 _ Big House_ complete", "notes": ""}, {"no": 42, "id": "K-0030", "lastName": "Rumbines", "firstName": "Michaela Angela", "middleName": "Orillana", "nickName": "Mics", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-19", "address": "Villa 2 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #2 _ Big House_ complete", "notes": ""}, {"no": 43, "id": "K-0031", "lastName": "Silvestre", "firstName": "Danica Rose", "middleName": "", "nickName": "Danica", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Villa 1 (Small House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #1 _ Small House", "notes": ""}, {"no": 44, "id": "K-0028", "lastName": "Fabroa", "firstName": "John Canlie", "middleName": "Antiquera", "nickName": "John", "gender": "Male", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Villa 1 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #1 _ Big House- complete", "notes": ""}, {"no": 45, "id": "K-0029", "lastName": "Lapuz", "firstName": "Demy Freedom", "middleName": "Mabuti", "nickName": "Demy", "gender": "Male", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-09-13", "address": "Villa 1 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #1 _ Big House- complete", "notes": ""}, {"no": 46, "id": "K-0036", "lastName": "Sison", "firstName": "Jinnie", "middleName": "", "nickName": "Jinnie", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-30", "address": "Villa 2 (Small House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 47, "id": "K-0035", "lastName": "Pardinas", "firstName": "Dhiane", "middleName": "Balisbis", "nickName": "Dora", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-31", "address": "Villa 1 (Small House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #1 _ Small House", "notes": ""}, {"no": 48, "id": "K-0037", "lastName": "Villamor", "firstName": "Nullana", "middleName": "Salino", "nickName": "Nullana", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-31", "address": "Villa 2 (Small House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 49, "id": "K-0034", "lastName": "Gallardo", "firstName": "Billy Joe", "middleName": "Malbas", "nickName": "BJ", "gender": "Male", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-30", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 50, "id": "K-0032", "lastName": "Alonzo", "firstName": "Rafael", "middleName": "Baltar", "nickName": "Rafael", "gender": "Male", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-30", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 51, "id": "K-0033", "lastName": "Frias", "firstName": "Jomar", "middleName": "Valencia", "nickName": "Jomar", "gender": "Male", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-30", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 52, "id": "", "lastName": "Busa", "firstName": "Arjie", "middleName": "Nival", "nickName": "Arjie", "gender": "Male", "dept": "Surveillance", "pos": "Supervisor", "accomStatus": "Inside Accom", "movedIn": "2026-11-03", "address": "(2rd Flr Room 1)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "2nd floor _ Room 1_complete", "notes": ""}, {"no": 53, "id": "", "lastName": "Baylon", "firstName": "Arnaldo", "middleName": "", "nickName": "Arnaldo", "gender": "Male", "dept": "Surveillance", "pos": "Assistant Team Leader", "accomStatus": "Inside Accom", "movedIn": "2026-11-03", "address": "(2rd Flr Room 1)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "2nd floor _ Room 1_complete", "notes": ""}, {"no": 54, "id": "", "lastName": "Realino", "firstName": "Garry", "middleName": "", "nickName": "Garry", "gender": "Male", "dept": "Surveillance", "pos": "Senior Staff", "accomStatus": "Inside Accom", "movedIn": "2026-11-03", "address": "(2rd Flr Room 1)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "2nd floor _ Room 1_complete", "notes": ""}, {"no": 55, "id": "", "lastName": "Bautista", "firstName": "Odracir", "middleName": "", "nickName": "Odracir", "gender": "Male", "dept": "Surveillance", "pos": "Assistant Team Leader", "accomStatus": "Inside Accom", "movedIn": "2026-11-03", "address": "(2rd Flr Room 1)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "2nd floor _ Room 1_complete", "notes": ""}, {"no": 56, "id": "K-0062", "lastName": "Castamero", "firstName": "Yvette Joyce", "middleName": "Gonzalez", "nickName": "Yvette", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-10", "address": "Room 207 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 57, "id": "K-0063", "lastName": "Duenas", "firstName": "Vince Ann", "middleName": "Posada", "nickName": "Vince", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-10", "address": "Room 207 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 58, "id": "K-0064", "lastName": "Obligar", "firstName": "Sheryl", "middleName": "Rico", "nickName": "Apple", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-10", "address": "Room 104 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 104_complete", "notes": ""}, {"no": 59, "id": "K-0061", "lastName": "Pangan", "firstName": "Stefanie", "middleName": "", "nickName": "Stef", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-16", "address": "Room 102 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 102_complete", "notes": ""}, {"no": 60, "id": "K-0065", "lastName": "Naui", "firstName": "Johny Jr", "middleName": "Canaya", "nickName": "John", "gender": "Male", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-17", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 61, "id": "K-0052", "lastName": "Espiel", "firstName": "Milanelle", "middleName": "Millar", "nickName": "Nelle", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-29", "address": "Villa 4 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #4_ Big House_complete", "notes": ""}, {"no": 62, "id": "K-0053", "lastName": "Reyes", "firstName": "Kayliwind", "middleName": "Juaneza", "nickName": "Kylie", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-28", "address": "Villa 3 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #3_ Big House- compelte", "notes": ""}, {"no": 63, "id": "K-0047", "lastName": "Baello", "firstName": "Catherine Grace", "middleName": "", "nickName": "Grace", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-02", "address": "Villa 3 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #3_ Big House- compelte", "notes": ""}, {"no": 64, "id": "K-0050", "lastName": "Sy", "firstName": "Regine", "middleName": "Adulta", "nickName": "Regine", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-07", "address": "Villa 2 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #2 _ Big House_ complete", "notes": ""}, {"no": 65, "id": "K-0048", "lastName": "Dawal", "firstName": "Janiza", "middleName": "Gatchalian", "nickName": "Janiza", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-02", "address": "Villa 2 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #2 _ Big House_ complete", "notes": ""}, {"no": 66, "id": "K-0049", "lastName": "Dela Cruz", "firstName": "Camille", "middleName": "Fermin", "nickName": "Camille", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-07", "address": "Villa 2 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #2 _ Big House_ complete", "notes": ""}, {"no": 67, "id": "K-0051", "lastName": "Salazar", "firstName": "Lory Joy", "middleName": "Calvo", "nickName": "Lory", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-22", "address": "Villa 3 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #3_ Big House- compelte", "notes": ""}];
 
-    const STORAGE_KEY = 'kui4_offline_employees_v1';
-    const THEME_KEY = 'kui4_offline_theme_v1';
+    const STORAGE_KEY = 'kui4_masterlist_employees_v3';
+    const THEME_STORAGE_KEY = 'kui4_exec_theme_v2';
 
     let employees = [];
     let filteredEmployees = [];
@@ -1391,149 +881,97 @@
     };
 
     function applyTheme(themeName) {
-      const allowed = ['corporate-navy', 'boardroom-charcoal', 'sage-stone'];
-      const chosen = allowed.includes(themeName) ? themeName : 'corporate-navy';
+      const valid = ['corporate-navy', 'boardroom-charcoal', 'sage-stone'];
+      const chosen = valid.includes(themeName) ? themeName : 'corporate-navy';
       document.documentElement.setAttribute('data-theme', chosen);
-      document.getElementById('theme-switcher').value = chosen;
-      try { localStorage.setItem(THEME_KEY, chosen); } catch (e) {}
+      const switcher = document.getElementById('theme-switcher');
+      if (switcher) switcher.value = chosen;
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, chosen);
+      } catch (e) {
+        console.warn('Could not save theme preference:', e);
+      }
     }
 
     function loadTheme() {
-      try { return localStorage.getItem(THEME_KEY) || 'corporate-navy'; } catch (e) { return 'corporate-navy'; }
+      try {
+        return localStorage.getItem(THEME_STORAGE_KEY) || 'corporate-navy';
+      } catch (e) {
+        return 'corporate-navy';
+      }
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal-backdrop').classList.add('hidden');
+      confirmCallback = null;
     }
 
     function loadEmployees() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            setSaveStatus('Saved to Browser (Restored)', 'saved');
             return parsed;
           }
         }
-      } catch (e) {}
-      setSaveStatus('Saved to Browser (Initialized)', 'saved');
-      return INITIAL_EMPLOYEES.map(item => ({ ...item, notes: item.notes || '' }));
-    }
-
-    function setSaveStatus(label, mode = 'saved') {
-      const badge = document.getElementById('save-status-badge');
-      if (!badge) return;
-      badge.textContent = label;
-      if (mode === 'warn') {
-        badge.style.backgroundColor = 'var(--warn-soft)';
-        badge.style.color = 'var(--warn-text)';
-        badge.style.borderColor = 'var(--warn-border)';
-      } else {
-        badge.style.backgroundColor = 'var(--accent-soft)';
-        badge.style.color = 'var(--accent-text)';
-        badge.style.borderColor = 'var(--accent-soft-border)';
+      } catch (e) {
+        console.warn('Could not read localStorage:', e);
       }
+      return INITIAL_EMPLOYEES.map(emp => ({ ...emp, notes: emp.notes || '' }));
     }
 
-    let linkedFileHandle = null;
-    let linkedFileName = '';
-
-    function buildCSVString(rows) {
-      const headers = [
-        'No.', 'Employee ID', 'Last Name', 'First Name', 'Middle Name', 'Nick Name',
-        'Gender', 'Department', 'Position', 'Accommodation Status', 'Moved-In Date',
-        'Accommodation Address', 'Items Received during Onboarding', 'Asset Received',
-        'Signed Onboarding Acknowledgement', 'Notes'
-      ];
-      const esc = (v) => {
-        const s = String(v ?? '');
-        return (s.includes(',') || s.includes('"') || s.includes('\n')) ? `"${s.replace(/"/g, '""')}"` : s;
-      };
-      const lines = rows.map(e => [
-        e.no, e.id, e.lastName, e.firstName, e.middleName, e.nickName,
-        e.gender, e.dept, e.pos, e.accomStatus, e.movedIn,
-        e.address, e.items, e.asset, e.ack, e.notes || ''
-      ].map(esc).join(','));
-      return '\uFEFF' + [headers.join(','), ...lines].join('\n');
-    }
-
-    async function linkLocalFile() {
-      if (!window.showSaveFilePicker) {
-        showToast('Direct file overwrite needs Chrome/Edge; use Export CSV / Save Backup.');
-        return;
-      }
-      try {
-        const handle = await window.showSaveFilePicker({
-          suggestedName: `KUI_4_Employee_Masterlist_${new Date().toISOString().slice(0, 10)}.csv`,
-          types: [
-            { description: 'CSV Spreadsheet', accept: { 'text/csv': ['.csv'] } },
-            { description: 'JSON Backup', accept: { 'application/json': ['.json'] } }
-          ]
-        });
-        linkedFileHandle = handle;
-        linkedFileName = handle.name;
-        const wroteOk = await syncLinkedFile();
-        if (wroteOk) {
-          showToast(`Linked & synced to ${linkedFileName}`);
-        }
-      } catch (err) {
-        if (err && err.name !== 'AbortError') {
-          showToast('Could not link file');
-        }
-      }
-    }
-
-    async function syncLinkedFile() {
-      if (!linkedFileHandle) return false;
-      try {
-        const isJson = linkedFileName.toLowerCase().endsWith('.json');
-        const content = isJson
-          ? JSON.stringify({ exportedAt: new Date().toISOString(), recordCount: employees.length, employees }, null, 2)
-          : buildCSVString(employees);
-        const writable = await linkedFileHandle.createWritable();
-        await writable.write(content);
-        await writable.close();
-        const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        setSaveStatus(`Saved to File (${linkedFileName}) • ${nowTime}`, 'saved');
-        return true;
-      } catch (err) {
-        setSaveStatus('File Sync Needs Permission — Saved to Browser', 'warn');
-        return false;
-      }
-    }
-
-    function saveEmployees(statusLabel) {
+    function saveEmployees() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
-        const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        setSaveStatus(statusLabel || `Saved to Browser (${nowTime})`, 'saved');
-        if (linkedFileHandle) {
-          syncLinkedFile();
-        }
       } catch (e) {
-        setSaveStatus('Browser Storage Full / Blocked', 'warn');
+        console.warn('Could not write localStorage:', e);
       }
     }
 
-    function exportBackupJSON() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        recordCount: employees.length,
-        employees
+    function parsePropertyInfo(address) {
+      const addr = address || '';
+      if (addr.includes('Villa Zenitram Resort')) {
+        const unitMatch = addr.match(/^(Villa\s*\d+\s*\([^)]+\))/i);
+        return {
+          property: 'Villa Zenitram Resort',
+          unit: unitMatch ? unitMatch[1] : 'Villa Unit'
+        };
+      }
+      if (addr.includes('Northeastern Suite')) {
+        const unitMatch = addr.match(/^(Room\s*\d+)/i);
+        return {
+          property: 'Northeastern Suite',
+          unit: unitMatch ? unitMatch[1] : 'Suite Room'
+        };
+      }
+      if (addr.includes('SamokSamok') || addr.includes('3 Storey Bldg')) {
+        const unitMatch = addr.match(/^\(([^)]+)\)/);
+        return {
+          property: '3 Storey Bldg SamokSamok',
+          unit: unitMatch ? unitMatch[1] : 'Floor / Room'
+        };
+      }
+      return {
+        property: 'Other',
+        unit: addr ? addr.slice(0, 28) + (addr.length > 28 ? '...' : '') : 'Not Specified'
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `KUI_4_Employee_Masterlist_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Saved JSON backup (${employees.length} records)`);
     }
 
-    function escapeHTML(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    function isAckPending(ack) {
+      const val = (ack || '').trim().toLowerCase();
+      return !val || val === 'pending';
+    }
+
+    function hasCompleteKeys(items) {
+      return items === 'Received all 3 Keys' || items === 'Received all 4 Keys';
     }
 
     function getFullName(emp) {
@@ -1546,101 +984,89 @@
       return (f + l).toUpperCase() || 'EM';
     }
 
-    function isAckPending(ack) {
-      const v = (ack || '').trim().toLowerCase();
-      return !v || v === 'pending';
+    function escapeHTML(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
     }
 
-    function hasCompleteKeys(items) {
-      return items === 'Received all 3 Keys' || items === 'Received all 4 Keys';
-    }
-
-    function parsePropertyInfo(address) {
-      const addr = address || '';
-      if (addr.includes('Villa Zenitram Resort')) {
-        const m = addr.match(/^(Villa\s*\d+\s*\([^)]+\))/i);
-        return { property: 'Villa Zenitram Resort', unit: m ? m[1] : 'Villa Unit' };
-      }
-      if (addr.includes('Northeastern Suite')) {
-        const m = addr.match(/^(Room\s*\d+)/i);
-        return { property: 'Northeastern Suite', unit: m ? m[1] : 'Suite Room' };
-      }
-      if (addr.includes('SamokSamok') || addr.includes('3 Storey Bldg')) {
-        const m = addr.match(/^\(([^)]+)\)/);
-        return { property: '3 Storey Bldg SamokSamok', unit: m ? m[1] : 'Floor / Room' };
-      }
-      return { property: 'Other', unit: addr ? addr.slice(0, 28) + (addr.length > 28 ? '...' : '') : 'Not Specified' };
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      document.getElementById('toast-message').textContent = msg;
-      el.classList.remove('hidden');
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+      msgEl.textContent = message;
+      iconEl.className = `w-2.5 h-2.5 rounded-full ${type === 'success' ? 'bg-emerald-400' : 'bg-sky-400'}`;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
-
-    function openConfirm(title, message, cb) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-message').textContent = message;
-      confirmCallback = cb;
-      document.getElementById('confirm-modal').classList.remove('hidden');
-    }
-
-    function closeConfirm() {
-      document.getElementById('confirm-modal').classList.add('hidden');
-      confirmCallback = null;
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2800);
     }
 
     function populateDepartmentDropdown() {
       const select = document.getElementById('filter-dept');
-      const current = select.value;
-      const baseDepts = ['Surveillance', 'Finance', 'Audit', 'Treasury', 'General Affairs', 'HR', 'Unassigned'];
+      const currentVal = select.value;
+      const depts = ['Surveillance', 'Finance', 'Audit', 'Treasury', 'General Affairs', 'HR', 'Unassigned'];
       employees.forEach(e => {
-        if (e.dept && !baseDepts.includes(e.dept)) baseDepts.push(e.dept);
+        if (e.dept && !depts.includes(e.dept)) depts.push(e.dept);
       });
       select.innerHTML = '<option value="ALL">All Departments</option>' +
-        baseDepts.map(d => `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join('');
-      if ([...select.options].some(o => o.value === current)) select.value = current;
+        depts.map(d => `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join('');
+      if ([...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
     }
 
     function renderAnalytics() {
       const total = employees.length;
       const insideAccom = employees.filter(e => e.accomStatus === 'Inside Accom').length;
       const allKeys = employees.filter(e => hasCompleteKeys(e.items)).length;
-      const fourKeys = employees.filter(e => e.items === 'Received all 4 Keys').length;
-      const threeKeys = employees.filter(e => e.items === 'Received all 3 Keys').length;
+      const fourKeysCount = employees.filter(e => e.items === 'Received all 4 Keys').length;
+      const threeKeysCount = employees.filter(e => e.items === 'Received all 3 Keys').length;
       const pendingAck = employees.filter(e => isAckPending(e.ack)).length;
 
       document.getElementById('kpi-total').textContent = total;
       document.getElementById('kpi-accom').textContent = insideAccom;
-      const pctAccom = total > 0 ? Math.round((insideAccom / total) * 100) : 0;
-      document.getElementById('kpi-accom-sub').textContent = `${pctAccom}% Housed in Santa Ana`;
+      const accomPct = total > 0 ? Math.round((insideAccom / total) * 100) : 0;
+      document.getElementById('kpi-accom-sub').textContent = `${accomPct}% Housed in Santa Ana`;
+
       document.getElementById('kpi-keys').textContent = allKeys;
-      document.getElementById('kpi-keys-sub').textContent = `${threeKeys} (3-Key) • ${fourKeys} (4-Key)`;
+      document.getElementById('kpi-keys-sub').textContent = `${threeKeysCount} (3-Key) • ${fourKeysCount} (4-Key)`;
+
       document.getElementById('kpi-pending').textContent = pendingAck;
 
-      const deptCounts = { Surveillance: 0, Finance: 0, Audit: 0, Treasury: 0, 'General Affairs': 0, HR: 0, Unassigned: 0 };
+      const deptOrder = ['Surveillance', 'Finance', 'Audit', 'Treasury', 'General Affairs', 'HR', 'Unassigned'];
+      const deptCounts = {};
+      deptOrder.forEach(d => deptCounts[d] = 0);
       employees.forEach(e => {
         const d = e.dept || 'Unassigned';
         deptCounts[d] = (deptCounts[d] || 0) + 1;
       });
 
-      const activeDept = document.getElementById('filter-dept').value;
       const deptContainer = document.getElementById('chart-departments');
+      const activeDeptFilter = document.getElementById('filter-dept').value;
+
       deptContainer.innerHTML = Object.entries(deptCounts)
         .sort((a, b) => b[1] - a[1])
         .map(([dept, count]) => {
           const pct = total > 0 ? ((count / total) * 100).toFixed(1) : 0;
-          const isSel = activeDept === dept;
+          const barColor = DEPT_BAR_VARS[dept] || 'var(--bar-dept-1)';
+          const isSelected = activeDeptFilter === dept;
           return `
-            <button type="button" data-dept-bar="${escapeHTML(dept)}" class="bar-btn ${isSel ? 'selected' : ''}">
-              <div class="bar-meta">
-                <strong>${escapeHTML(dept)} ${isSel ? '(Filtered)' : ''}</strong>
-                <span><strong>${count}</strong> (${pct}%)</span>
+            <button type="button" data-dept-bar="${escapeHTML(dept)}" class="w-full text-left group p-1.5 -mx-1.5 rounded-xl transition cursor-pointer ${isSelected ? 'exec-bar-selected' : 'hover:opacity-90'}">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold exec-title flex items-center gap-1.5">
+                  ${escapeHTML(dept)}
+                  ${isSelected ? '<span class="text-[10px] font-bold uppercase exec-link">(Filtered)</span>' : ''}
+                </span>
+                <span class="font-bold exec-title">${count} <span class="exec-muted font-normal">(${pct}%)</span></span>
               </div>
-              <div class="bar-track">
-                <div class="bar-fill" style="width:${pct}%;background-color:${DEPT_BAR_VARS[dept] || 'var(--accent)'};"></div>
+              <div class="w-full h-2.5 rounded-full exec-subtle overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${barColor};"></div>
               </div>
             </button>
           `;
@@ -1648,9 +1074,9 @@
 
       deptContainer.querySelectorAll('[data-dept-bar]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const d = btn.getAttribute('data-dept-bar');
-          const sel = document.getElementById('filter-dept');
-          sel.value = sel.value === d ? 'ALL' : d;
+          const dept = btn.getAttribute('data-dept-bar');
+          const select = document.getElementById('filter-dept');
+          select.value = select.value === dept ? 'ALL' : dept;
           applyFiltersAndRender();
         });
       });
@@ -1666,22 +1092,27 @@
         propCounts[info.property] = (propCounts[info.property] || 0) + 1;
       });
 
-      const activeProp = document.getElementById('filter-property').value;
       const propContainer = document.getElementById('chart-properties');
+      const activePropFilter = document.getElementById('filter-property').value;
+
       propContainer.innerHTML = Object.entries(propCounts)
         .filter(([prop, count]) => prop !== 'Other' || count > 0)
         .sort((a, b) => b[1] - a[1])
         .map(([prop, count]) => {
           const pct = total > 0 ? ((count / total) * 100).toFixed(1) : 0;
-          const isSel = activeProp === prop;
+          const barColor = PROPERTY_BAR_VARS[prop] || 'var(--bar-prop-4)';
+          const isSelected = activePropFilter === prop;
           return `
-            <button type="button" data-prop-bar="${escapeHTML(prop)}" class="bar-btn ${isSel ? 'selected' : ''}">
-              <div class="bar-meta">
-                <strong>${escapeHTML(prop)} ${isSel ? '(Filtered)' : ''}</strong>
-                <span><strong>${count}</strong> (${pct}%)</span>
+            <button type="button" data-prop-bar="${escapeHTML(prop)}" class="w-full text-left group p-1.5 -mx-1.5 rounded-xl transition cursor-pointer ${isSelected ? 'exec-bar-selected' : 'hover:opacity-90'}">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold exec-title flex items-center gap-1.5">
+                  ${escapeHTML(prop)}
+                  ${isSelected ? '<span class="text-[10px] font-bold uppercase exec-link">(Filtered)</span>' : ''}
+                </span>
+                <span class="font-bold exec-title">${count} <span class="exec-muted font-normal">(${pct}%)</span></span>
               </div>
-              <div class="bar-track">
-                <div class="bar-fill" style="width:${pct}%;background-color:${PROPERTY_BAR_VARS[prop] || 'var(--accent)'};"></div>
+              <div class="w-full h-2.5 rounded-full exec-subtle overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${barColor};"></div>
               </div>
             </button>
           `;
@@ -1689,64 +1120,104 @@
 
       propContainer.querySelectorAll('[data-prop-bar]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const p = btn.getAttribute('data-prop-bar');
-          const sel = document.getElementById('filter-property');
-          sel.value = sel.value === p ? 'ALL' : p;
+          const prop = btn.getAttribute('data-prop-bar');
+          const select = document.getElementById('filter-property');
+          select.value = select.value === prop ? 'ALL' : prop;
           applyFiltersAndRender();
         });
       });
 
-      const fCount = employees.filter(e => (e.gender || '').toLowerCase() === 'female').length;
-      const mCount = employees.filter(e => (e.gender || '').toLowerCase() === 'male').length;
-      const fPct = total > 0 ? ((fCount / total) * 100).toFixed(1) : 0;
-      const mPct = total > 0 ? ((mCount / total) * 100).toFixed(1) : 0;
+      const femaleCount = employees.filter(e => (e.gender || '').toLowerCase() === 'female').length;
+      const maleCount = employees.filter(e => (e.gender || '').toLowerCase() === 'male').length;
+      const femalePct = total > 0 ? ((femaleCount / total) * 100).toFixed(1) : 0;
+      const malePct = total > 0 ? ((maleCount / total) * 100).toFixed(1) : 0;
 
       document.getElementById('gender-legend').innerHTML = `
-        <span style="color:var(--gender-female);">Female: ${fCount} (${fPct}%)</span>
-        <span style="color:var(--gender-male);">Male: ${mCount} (${mPct}%)</span>
+        <span class="flex items-center gap-1.5" style="color: var(--gender-female);">
+          <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--gender-female);"></span> Female: ${femaleCount} (${femalePct}%)
+        </span>
+        <span class="flex items-center gap-1.5" style="color: var(--gender-male);">
+          <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--gender-male);"></span> Male: ${maleCount} (${malePct}%)
+        </span>
       `;
-      document.getElementById('gender-bar-female').style.width = `${fPct}%`;
-      document.getElementById('gender-bar-male').style.width = `${mPct}%`;
+      document.getElementById('gender-bar-female').style.width = `${femalePct}%`;
+      document.getElementById('gender-bar-male').style.width = `${malePct}%`;
     }
 
     function applyFiltersAndRender() {
-      const q = document.getElementById('filter-search').value.trim().toLowerCase();
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
       const dept = document.getElementById('filter-dept').value;
       const prop = document.getElementById('filter-property').value;
-      const ack = document.getElementById('filter-ack').value;
+      const ackFilter = document.getElementById('filter-ack').value;
 
-      const anyFilter = q !== '' || dept !== 'ALL' || prop !== 'ALL' || ack !== 'ALL';
-      document.getElementById('active-filter-badge').classList.toggle('hidden', !anyFilter);
+      const hasActiveFilter = search !== '' || dept !== 'ALL' || prop !== 'ALL' || ackFilter !== 'ALL';
+      document.getElementById('active-filter-badge').classList.toggle('hidden', !hasActiveFilter);
 
       filteredEmployees = employees.filter(emp => {
         if (dept !== 'ALL' && emp.dept !== dept) return false;
-        if (prop !== 'ALL' && parsePropertyInfo(emp.address).property !== prop) return false;
-        if (ack === 'PENDING' && !isAckPending(emp.ack)) return false;
-        if (ack === 'COMPLETED' && isAckPending(emp.ack)) return false;
-        if (q) {
-          const text = [
-            emp.id, emp.firstName, emp.middleName, emp.lastName,
-            emp.nickName, emp.dept, emp.pos, emp.address, emp.items, emp.ack, emp.notes
+        if (prop !== 'ALL') {
+          const info = parsePropertyInfo(emp.address);
+          if (info.property !== prop) return false;
+        }
+        if (ackFilter === 'PENDING' && !isAckPending(emp.ack)) return false;
+        if (ackFilter === 'COMPLETED' && isAckPending(emp.ack)) return false;
+
+        if (search) {
+          const haystack = [
+            emp.id,
+            emp.firstName,
+            emp.middleName,
+            emp.lastName,
+            emp.nickName,
+            emp.dept,
+            emp.pos,
+            emp.address,
+            emp.items,
+            emp.ack,
+            emp.notes
           ].join(' ').toLowerCase();
-          if (!text.includes(q)) return false;
+          if (!haystack.includes(search)) return false;
         }
         return true;
       });
 
       filteredEmployees.sort((a, b) => {
-        let va, vb;
+        let valA, valB;
         switch (sortField) {
-          case 'id': va = a.id || 'ZZZ'; vb = b.id || 'ZZZ'; break;
-          case 'name': va = `${a.lastName} ${a.firstName}`.toLowerCase(); vb = `${b.lastName} ${b.firstName}`.toLowerCase(); break;
-          case 'dept': va = `${a.dept} ${a.pos}`.toLowerCase(); vb = `${b.dept} ${b.pos}`.toLowerCase(); break;
-          case 'property': va = (a.address || '').toLowerCase(); vb = (b.address || '').toLowerCase(); break;
-          case 'movedIn': va = a.movedIn || ''; vb = b.movedIn || ''; break;
-          case 'items': va = (a.items || '').toLowerCase(); vb = (b.items || '').toLowerCase(); break;
-          case 'ack': va = isAckPending(a.ack) ? '1' : '0' + (a.ack || '').toLowerCase(); vb = isAckPending(b.ack) ? '1' : '0' + (b.ack || '').toLowerCase(); break;
-          default: va = a.no; vb = b.no;
+          case 'id':
+            valA = a.id || 'ZZZ';
+            valB = b.id || 'ZZZ';
+            break;
+          case 'name':
+            valA = `${a.lastName} ${a.firstName}`.toLowerCase();
+            valB = `${b.lastName} ${b.firstName}`.toLowerCase();
+            break;
+          case 'dept':
+            valA = `${a.dept} ${a.pos}`.toLowerCase();
+            valB = `${b.dept} ${b.pos}`.toLowerCase();
+            break;
+          case 'property':
+            valA = a.address.toLowerCase();
+            valB = b.address.toLowerCase();
+            break;
+          case 'movedIn':
+            valA = a.movedIn || '';
+            valB = b.movedIn || '';
+            break;
+          case 'items':
+            valA = a.items.toLowerCase();
+            valB = b.items.toLowerCase();
+            break;
+          case 'ack':
+            valA = isAckPending(a.ack) ? '1_pending' : '0_' + a.ack.toLowerCase();
+            valB = isAckPending(b.ack) ? '1_pending' : '0_' + b.ack.toLowerCase();
+            break;
+          default:
+            valA = a.no;
+            valB = b.no;
         }
-        if (va < vb) return sortAsc ? -1 : 1;
-        if (va > vb) return sortAsc ? 1 : -1;
+        if (valA < valB) return sortAsc ? -1 : 1;
+        if (valA > valB) return sortAsc ? 1 : -1;
         return 0;
       });
 
@@ -1759,92 +1230,121 @@
 
     function renderTable() {
       const tbody = document.getElementById('masterlist-tbody');
-      const empty = document.getElementById('empty-state');
+      const emptyState = document.getElementById('empty-state');
 
       if (filteredEmployees.length === 0) {
         tbody.innerHTML = '';
-        empty.classList.remove('hidden');
+        emptyState.classList.remove('hidden');
         return;
       }
-      empty.classList.add('hidden');
+
+      emptyState.classList.add('hidden');
 
       tbody.innerHTML = filteredEmployees.map(emp => {
         const fullName = getFullName(emp);
         const propInfo = parsePropertyInfo(emp.address);
         const pending = isAckPending(emp.ack);
-        const is4 = emp.items === 'Received all 4 Keys';
-        const is3 = emp.items === 'Received all 3 Keys';
+        const isFourKeys = emp.items === 'Received all 4 Keys';
+        const isThreeKeys = emp.items === 'Received all 3 Keys';
         const avatarBg = emp.gender === 'Female' ? 'var(--gender-female)' : 'var(--gender-male)';
 
         return `
-          <tr data-emp-no="${emp.no}">
-            <td>
+          <tr data-emp-no="${emp.no}" class="exec-row transition cursor-pointer group">
+            <td class="py-3.5 px-4 whitespace-nowrap">
               ${emp.id
-                ? `<span class="emp-id-code">${escapeHTML(emp.id)}</span>`
-                : `<span class="status-pill status-warn">ID Pending</span>`}
+                ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg exec-subtle exec-title font-mono text-xs font-bold">${escapeHTML(emp.id)}</span>`
+                : `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-medium" style="background-color: var(--warn-soft); color: var(--warn-text); border-color: var(--warn-border);">ID Pending</span>`
+              }
             </td>
-            <td>
-              <div class="emp-cell">
-                <div class="avatar-circle" style="background-color:${avatarBg};">${escapeHTML(getInitials(emp))}</div>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl text-white flex items-center justify-center text-xs font-bold shrink-0" style="background-color: ${avatarBg};">
+                  ${escapeHTML(getInitials(emp))}
+                </div>
                 <div>
-                  <div class="emp-name">${escapeHTML(fullName)}</div>
-                  <div class="emp-sub">${emp.nickName ? `Nickname: <strong>${escapeHTML(emp.nickName)}</strong> • ` : ''}${escapeHTML(emp.gender)}</div>
+                  <div class="font-semibold exec-title">${escapeHTML(fullName)}</div>
+                  <div class="text-xs exec-muted">
+                    ${emp.nickName ? `Nickname: <span class="font-medium" style="color: var(--text-primary);">${escapeHTML(emp.nickName)}</span> • ` : ''}${escapeHTML(emp.gender)}
+                  </div>
                 </div>
               </div>
             </td>
-            <td>
-              <span class="pill-badge">${escapeHTML(emp.dept)}</span>
-              <div class="emp-sub" style="margin-top:4px;">${escapeHTML(emp.pos)}</div>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border exec-accent-pill">
+                ${escapeHTML(emp.dept)}
+              </span>
+              <div class="text-xs exec-muted mt-1">${escapeHTML(emp.pos)}</div>
             </td>
-            <td>
-              <div class="emp-name">${escapeHTML(propInfo.property)}</div>
-              <div class="emp-sub">${escapeHTML(propInfo.unit)}</div>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold exec-title text-xs sm:text-sm">${escapeHTML(propInfo.property)}</div>
+              <div class="text-xs exec-muted mt-0.5">${escapeHTML(propInfo.unit)}</div>
             </td>
-            <td style="white-space:nowrap;font-size:12px;color:var(--text-muted);">${escapeHTML(emp.movedIn || '—')}</td>
-            <td style="white-space:nowrap;">
-              ${is4
-                ? `<span class="status-pill status-ok">All 4 Keys</span>`
-                : is3
-                  ? `<span class="status-pill status-info">All 3 Keys</span>`
-                  : `<span style="font-size:12px;color:var(--text-muted);">${escapeHTML(emp.items)}</span>`}
+            <td class="py-3.5 px-4 whitespace-nowrap text-xs font-medium exec-muted">
+              ${escapeHTML(emp.movedIn || '—')}
             </td>
-            <td style="white-space:nowrap;">
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              ${isFourKeys
+                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold" style="background-color: var(--success-soft); color: var(--success-text); border-color: var(--success-border);">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--success-text);"></span> All 4 Keys
+                   </span>`
+                : isThreeKeys
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold" style="background-color: var(--info-soft); color: var(--info-text); border-color: var(--info-border);">
+                      <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--info-text);"></span> All 3 Keys
+                     </span>`
+                  : `<span class="inline-flex items-center px-2.5 py-1 rounded-lg exec-subtle exec-muted text-xs font-medium">${escapeHTML(emp.items)}</span>`
+              }
+              ${emp.asset && emp.asset !== 'None/ Not Specified'
+                ? `<div class="text-[11px] font-semibold exec-link mt-1">+ ${escapeHTML(emp.asset)}</div>`
+                : ''
+              }
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
               ${pending
-                ? `<span class="status-pill status-warn">Pending</span>`
-                : `<span class="status-pill status-ok" title="${escapeHTML(emp.ack)}">${escapeHTML(emp.ack)}</span>`}
+                ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold" style="background-color: var(--warn-soft); color: var(--warn-text); border-color: var(--warn-border);">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--warn-text);"></span> Pending
+                   </span>`
+                : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold max-w-[180px] truncate" style="background-color: var(--success-soft); color: var(--success-text); border-color: var(--success-border);" title="${escapeHTML(emp.ack)}">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--success-text);"></span>
+                    <span class="truncate">${escapeHTML(emp.ack)}</span>
+                   </span>`
+              }
             </td>
-            <td style="text-align:right;white-space:nowrap;">
-              <button type="button" data-edit-no="${emp.no}" class="btn btn-secondary btn-sm">Edit</button>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <button type="button" data-edit-no="${emp.no}" class="px-3 py-1.5 rounded-lg border exec-btn-secondary text-xs font-semibold transition cursor-pointer">
+                Edit
+              </button>
             </td>
           </tr>
         `;
       }).join('');
 
-      tbody.querySelectorAll('tr[data-emp-no]').forEach(tr => {
-        tr.addEventListener('click', (e) => {
+      tbody.querySelectorAll('tr[data-emp-no]').forEach(row => {
+        row.addEventListener('click', (e) => {
           if (e.target.closest('button[data-edit-no]')) return;
-          openDrawer(Number(tr.getAttribute('data-emp-no')));
+          const empNo = Number(row.getAttribute('data-emp-no'));
+          openProfileDrawer(empNo);
         });
       });
 
       tbody.querySelectorAll('button[data-edit-no]').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          openDrawer(Number(btn.getAttribute('data-edit-no')));
+          openProfileDrawer(Number(btn.getAttribute('data-edit-no')));
         });
       });
     }
 
-    function openDrawer(empNo) {
+    function openProfileDrawer(empNo) {
       const emp = employees.find(e => e.no === empNo);
       if (!emp) return;
       activeEditNo = empNo;
 
-      document.getElementById('drawer-emp-id').textContent = emp.id || 'NO ID';
+      const avatarBg = emp.gender === 'Female' ? 'var(--gender-female)' : 'var(--gender-male)';
+      document.getElementById('drawer-emp-id').textContent = emp.id || 'NO ID ASSIGNED';
       document.getElementById('drawer-avatar').textContent = getInitials(emp);
-      document.getElementById('drawer-avatar').style.backgroundColor = emp.gender === 'Female' ? 'var(--gender-female)' : 'var(--gender-male)';
-      document.getElementById('drawer-fullname').textContent = getFullName(emp) || 'Unnamed';
-      document.getElementById('drawer-nickname').textContent = `Nickname: ${emp.nickName || 'None'} • ${emp.gender}`;
+      document.getElementById('drawer-avatar').style.backgroundColor = avatarBg;
+      document.getElementById('drawer-fullname').textContent = getFullName(emp) || 'Unnamed Employee';
+      document.getElementById('drawer-nickname').innerHTML = `Nickname: <span class="font-semibold" style="color: var(--text-primary);">${escapeHTML(emp.nickName || 'None')}</span> • <span>${escapeHTML(emp.gender)}</span>`;
       document.getElementById('drawer-dept-badge').textContent = emp.dept;
       document.getElementById('drawer-pos-badge').textContent = emp.pos;
       document.getElementById('drawer-no').textContent = `#${emp.no}`;
@@ -1865,17 +1365,25 @@
       document.getElementById('edit-ack').value = emp.ack || 'Pending';
       document.getElementById('edit-notes').value = emp.notes || '';
 
-      document.getElementById('profile-drawer-backdrop').classList.remove('hidden');
-      document.getElementById('profile-drawer').classList.remove('hidden');
+      const backdrop = document.getElementById('profile-drawer-backdrop');
+      const drawer = document.getElementById('profile-drawer');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        drawer.classList.remove('translate-x-full');
+      });
     }
 
-    function closeDrawer() {
-      document.getElementById('profile-drawer-backdrop').classList.add('hidden');
-      document.getElementById('profile-drawer').classList.add('hidden');
-      activeEditNo = null;
+    function closeProfileDrawer() {
+      const backdrop = document.getElementById('profile-drawer-backdrop');
+      const drawer = document.getElementById('profile-drawer');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        activeEditNo = null;
+      }, 280);
     }
 
-    function saveDrawer() {
+    function saveProfileDrawerChanges() {
       if (activeEditNo === null) return;
       const idx = employees.findIndex(e => e.no === activeEditNo);
       if (idx === -1) return;
@@ -1902,41 +1410,46 @@
       saveEmployees();
       populateDepartmentDropdown();
       applyFiltersAndRender();
-      closeDrawer();
-      showToast('Saved changes locally');
+      closeProfileDrawer();
+      showToast(`Saved profile for ${getFullName(employees[idx]) || employees[idx].id || 'Employee'}`);
     }
 
-    function deleteEmployee() {
+    function deleteActiveEmployee() {
       if (activeEditNo === null) return;
       const emp = employees.find(e => e.no === activeEditNo);
       if (!emp) return;
-      openConfirm('Delete Record', `Remove ${getFullName(emp) || emp.id}?`, () => {
-        employees = employees.filter(e => e.no !== activeEditNo);
-        saveEmployees();
-        populateDepartmentDropdown();
-        applyFiltersAndRender();
-        closeDrawer();
-        showToast('Record deleted');
-      });
+      const label = getFullName(emp) || emp.id || `Record #${emp.no}`;
+      openConfirmModal(
+        'Delete Employee Record',
+        `Remove ${label} from the masterlist? You can restore original data anytime using Reset Data.`,
+        () => {
+          employees = employees.filter(e => e.no !== activeEditNo);
+          saveEmployees();
+          populateDepartmentDropdown();
+          applyFiltersAndRender();
+          closeProfileDrawer();
+          showToast(`Deleted ${label}`, 'info');
+        }
+      );
     }
 
     function openAddModal() {
-      const maxNum = employees.reduce((m, e) => {
-        const match = (e.id || '').match(/K-(\d+)/i);
-        return match ? Math.max(m, parseInt(match[1], 10)) : m;
+      const maxNum = employees.reduce((max, e) => {
+        const m = (e.id || '').match(/K-(\d+)/i);
+        return m ? Math.max(max, parseInt(m[1], 10)) : max;
       }, 65);
       document.getElementById('new-id').value = `K-${String(maxNum + 1).padStart(4, '0')}`;
-      document.getElementById('add-modal').classList.remove('hidden');
+      document.getElementById('add-modal-backdrop').classList.remove('hidden');
     }
 
     function closeAddModal() {
-      document.getElementById('add-modal').classList.add('hidden');
+      document.getElementById('add-modal-backdrop').classList.add('hidden');
       document.getElementById('add-employee-form').reset();
     }
 
-    function handleAdd(e) {
+    function handleAddEmployee(e) {
       e.preventDefault();
-      const nextNo = employees.reduce((m, item) => Math.max(m, Number(item.no) || 0), 0) + 1;
+      const nextNo = employees.reduce((max, item) => Math.max(max, Number(item.no) || 0), 0) + 1;
       const newEmp = {
         no: nextNo,
         id: document.getElementById('new-id').value.trim(),
@@ -1955,139 +1468,131 @@
         ack: document.getElementById('new-ack').value.trim() || 'Pending',
         notes: document.getElementById('new-notes').value.trim()
       };
+
       employees.unshift(newEmp);
       saveEmployees();
       populateDepartmentDropdown();
       applyFiltersAndRender();
       closeAddModal();
-      showToast(`Added ${getFullName(newEmp)}`);
+      showToast(`Added ${getFullName(newEmp)} (${newEmp.id}) to Masterlist`);
     }
 
-    function parseCSVLine(line) {
-      const result = [];
-      let cur = '';
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (inQuotes) {
-          if (ch === '"' && line[i + 1] === '"') {
-            cur += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            cur += ch;
-          }
-        } else {
-          if (ch === '"') inQuotes = true;
-          else if (ch === ',') { result.push(cur); cur = ''; }
-          else cur += ch;
-        }
-      }
-      result.push(cur);
-      return result;
-    }
-
-    function handleImport(e) {
-      const file = e.target.files && e.target.files[0];
-      e.target.value = '';
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const text = String(ev.target.result || '');
-        try {
-          if (file.name.toLowerCase().endsWith('.json')) {
-            const arr = JSON.parse(text);
-            if (Array.isArray(arr) && arr.length > 0) {
-              employees = arr.map((r, i) => ({ ...r, no: Number(r.no) || i + 1, notes: r.notes || '' }));
-              saveEmployees();
-              populateDepartmentDropdown();
-              clearFilters();
-              showToast(`Imported ${employees.length} records from JSON`);
+    function normalizeImportedRows(rows) {
+      const parsed = [];
+      rows.forEach((raw, index) => {
+        const keys = Object.keys(raw);
+        const getCol = (...candidates) => {
+          for (const c of candidates) {
+            const found = keys.find(k => k.toLowerCase().replace(/[^a-z0-9]/g, '').includes(c.toLowerCase().replace(/[^a-z0-9]/g, '')));
+            if (found && raw[found] !== undefined && raw[found] !== null && String(raw[found]).trim() !== '') {
+              return String(raw[found]).trim();
             }
+          }
+          return '';
+        };
+
+        const id = getCol('Employee ID', 'id', 'empid');
+        const lastName = getCol('Last Name', 'lastname', 'surname');
+        const firstName = getCol('First Name', 'firstname', 'givenname');
+        const middleName = getCol('Middle Name', 'middlename');
+        const nickName = getCol('Nick Name', 'nickname');
+        if (!id && !lastName && !firstName) return;
+        if (id.toLowerCase() === 'employee id' || lastName.toLowerCase() === 'last name') return;
+
+        const rawNo = parseInt(getCol('No.', 'no'), 10);
+        parsed.push({
+          no: Number.isFinite(rawNo) ? rawNo : index + 1,
+          id,
+          lastName,
+          firstName,
+          middleName,
+          nickName,
+          gender: getCol('Gender') || 'Female',
+          dept: getCol('Department', 'dept') || 'Unassigned',
+          pos: getCol('Position', 'pos', 'role') || 'Not Specified',
+          accomStatus: getCol('Accommodation Status', 'accomstatus') || 'Inside Accom',
+          movedIn: getCol('Moved-In Date', 'movedin', 'date').slice(0, 10),
+          address: getCol('Accommodation Address', 'address') || 'Santa Ana, 3514 Cagayan',
+          items: getCol('Items Received during Onboarding', 'Items Received', 'items', 'keys') || 'None/ Not Specified',
+          asset: getCol('Asset Received', 'asset') || 'None/ Not Specified',
+          ack: getCol('Signed Onboarding Acknowledgement', 'Acknowledgement', 'ack') || 'Pending',
+          notes: getCol('Notes', 'Remarks', 'notes') || ''
+        });
+      });
+      return parsed;
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          if (typeof XLSX === 'undefined') {
+            showToast('Spreadsheet parser library did not load', 'info');
             return;
           }
-          const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
-          if (lines.length < 2) return;
-          const headers = parseCSVLine(lines[0]).map(h => h.trim().toLowerCase());
-          const colIdx = (...names) => {
-            for (const n of names) {
-              const idx = headers.findIndex(h => h.includes(n));
-              if (idx !== -1) return idx;
-            }
-            return -1;
-          };
-          const idxNo = colIdx('no.');
-          const idxId = colIdx('employee id', 'id');
-          const idxLast = colIdx('last name', 'lastname');
-          const idxFirst = colIdx('first name', 'firstname');
-          const idxMid = colIdx('middle name', 'middlename');
-          const idxNick = colIdx('nick name', 'nickname');
-          const idxGender = colIdx('gender');
-          const idxDept = colIdx('department', 'dept');
-          const idxPos = colIdx('position', 'pos');
-          const idxAccom = colIdx('accommodation status');
-          const idxMoved = colIdx('moved-in', 'movedin');
-          const idxAddr = colIdx('accommodation address', 'address');
-          const idxItems = colIdx('items received', 'items');
-          const idxAsset = colIdx('asset received', 'asset');
-          const idxAck = colIdx('acknowledgement', 'ack');
-          const idxNotes = colIdx('notes', 'remarks');
-
-          const rows = [];
-          for (let i = 1; i < lines.length; i++) {
-            const cols = parseCSVLine(lines[i]);
-            const idVal = idxId >= 0 ? (cols[idxId] || '').trim() : '';
-            const lastVal = idxLast >= 0 ? (cols[idxLast] || '').trim() : '';
-            const firstVal = idxFirst >= 0 ? (cols[idxFirst] || '').trim() : '';
-            if (!idVal && !lastVal && !firstVal) continue;
-            rows.push({
-              no: idxNo >= 0 && parseInt(cols[idxNo], 10) ? parseInt(cols[idxNo], 10) : i,
-              id: idVal,
-              lastName: lastVal,
-              firstName: firstVal,
-              middleName: idxMid >= 0 ? (cols[idxMid] || '').trim() : '',
-              nickName: idxNick >= 0 ? (cols[idxNick] || '').trim() : '',
-              gender: idxGender >= 0 ? (cols[idxGender] || 'Female').trim() : 'Female',
-              dept: idxDept >= 0 ? (cols[idxDept] || 'Unassigned').trim() : 'Unassigned',
-              pos: idxPos >= 0 ? (cols[idxPos] || 'Not Specified').trim() : 'Not Specified',
-              accomStatus: idxAccom >= 0 ? (cols[idxAccom] || 'Inside Accom').trim() : 'Inside Accom',
-              movedIn: idxMoved >= 0 ? (cols[idxMoved] || '').trim().slice(0, 10) : '',
-              address: idxAddr >= 0 ? (cols[idxAddr] || '').trim() : '',
-              items: idxItems >= 0 ? (cols[idxItems] || 'None/ Not Specified').trim() : 'None/ Not Specified',
-              asset: idxAsset >= 0 ? (cols[idxAsset] || 'None/ Not Specified').trim() : 'None/ Not Specified',
-              ack: idxAck >= 0 ? (cols[idxAck] || 'Pending').trim() : 'Pending',
-              notes: idxNotes >= 0 ? (cols[idxNotes] || '').trim() : ''
-            });
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheetName = workbook.SheetNames.includes('Masterlist') ? 'Masterlist' : workbook.SheetNames[0];
+          const sheet = workbook.Sheets[sheetName];
+          const rawRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          const imported = normalizeImportedRows(rawRows);
+          if (imported.length === 0) {
+            showToast('No valid employee rows found in file', 'info');
+            return;
           }
-          if (rows.length > 0) {
-            employees = rows;
-            saveEmployees();
-            populateDepartmentDropdown();
-            clearFilters();
-            showToast(`Imported ${rows.length} records from CSV`);
-          }
+          employees = imported;
+          saveEmployees();
+          populateDepartmentDropdown();
+          clearAllFilters();
+          showToast(`Imported ${imported.length} employee records from ${file.name}`);
         } catch (err) {
-          showToast('Could not read file');
+          console.error(err);
+          showToast('Could not parse file. Check format and try again.', 'info');
         }
       };
-      reader.readAsText(file);
+      reader.readAsArrayBuffer(file);
     }
 
-    function exportCSV() {
-      const blob = new Blob([buildCSVString(filteredEmployees)], { type: 'text/csv;charset=utf-8;' });
+    function exportToCSV() {
+      const headers = [
+        'No.', 'Employee ID', 'Last Name', 'First Name', 'Middle Name', 'Nick Name',
+        'Gender', 'Department', 'Position', 'Accommodation Status', 'Moved-In Date',
+        'Accommodation Address', 'Items Received during Onboarding', 'Asset Received',
+        'Signed Onboarding Acknowledgement', 'Notes'
+      ];
+
+      const escapeCSV = (val) => {
+        const str = String(val ?? '');
+        if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      };
+
+      const rows = filteredEmployees.map(e => [
+        e.no, e.id, e.lastName, e.firstName, e.middleName, e.nickName,
+        e.gender, e.dept, e.pos, e.accomStatus, e.movedIn,
+        e.address, e.items, e.asset, e.ack, e.notes || ''
+      ].map(escapeCSV).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `KUI_4_Employee_Masterlist_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `KUI_4_Employee_Masterlist_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      showToast(`Exported ${filteredEmployees.length} records`);
+      showToast(`Exported ${filteredEmployees.length} records to CSV`);
     }
 
-    function clearFilters() {
+    function clearAllFilters() {
       document.getElementById('filter-search').value = '';
       document.getElementById('filter-dept').value = 'ALL';
       document.getElementById('filter-property').value = 'ALL';
@@ -2101,63 +1606,73 @@
       populateDepartmentDropdown();
       applyFiltersAndRender();
 
-      document.getElementById('theme-switcher').addEventListener('change', e => applyTheme(e.target.value));
-      document.getElementById('btn-link-file').addEventListener('click', linkLocalFile);
-      document.getElementById('btn-import-file').addEventListener('click', () => document.getElementById('file-import-input').click());
-      document.getElementById('file-import-input').addEventListener('change', handleImport);
-      document.getElementById('btn-save-backup').addEventListener('click', exportBackupJSON);
-      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('theme-switcher').addEventListener('change', (e) => {
+        applyTheme(e.target.value);
+      });
+
+      document.getElementById('btn-import-file').addEventListener('click', () => {
+        document.getElementById('file-import-input').click();
+      });
+      document.getElementById('file-import-input').addEventListener('change', handleImportFile);
 
       document.getElementById('filter-search').addEventListener('input', applyFiltersAndRender);
       document.getElementById('filter-dept').addEventListener('change', applyFiltersAndRender);
       document.getElementById('filter-property').addEventListener('change', applyFiltersAndRender);
       document.getElementById('filter-ack').addEventListener('change', applyFiltersAndRender);
-      document.getElementById('btn-clear-filters').addEventListener('click', clearFilters);
-      document.getElementById('btn-empty-reset').addEventListener('click', clearFilters);
+      document.getElementById('btn-clear-filters').addEventListener('click', clearAllFilters);
+      document.getElementById('btn-empty-reset').addEventListener('click', clearAllFilters);
 
       document.querySelectorAll('th[data-sort]').forEach(th => {
         th.addEventListener('click', () => {
-          const f = th.getAttribute('data-sort');
-          if (sortField === f) sortAsc = !sortAsc;
-          else { sortField = f; sortAsc = true; }
+          const field = th.getAttribute('data-sort');
+          if (sortField === field) {
+            sortAsc = !sortAsc;
+          } else {
+            sortField = field;
+            sortAsc = true;
+          }
           document.querySelectorAll('.sort-indicator').forEach(el => el.textContent = '↕');
           th.querySelector('.sort-indicator').textContent = sortAsc ? '↑' : '↓';
           applyFiltersAndRender();
         });
       });
 
-      document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
-      document.getElementById('btn-drawer-cancel').addEventListener('click', closeDrawer);
-      document.getElementById('profile-drawer-backdrop').addEventListener('click', closeDrawer);
-      document.getElementById('btn-drawer-save').addEventListener('click', saveDrawer);
-      document.getElementById('btn-delete-employee').addEventListener('click', deleteEmployee);
+      document.getElementById('btn-close-drawer').addEventListener('click', closeProfileDrawer);
+      document.getElementById('btn-drawer-cancel').addEventListener('click', closeProfileDrawer);
+      document.getElementById('profile-drawer-backdrop').addEventListener('click', closeProfileDrawer);
+      document.getElementById('btn-drawer-save').addEventListener('click', saveProfileDrawerChanges);
+      document.getElementById('btn-delete-employee').addEventListener('click', deleteActiveEmployee);
 
       document.getElementById('btn-open-add').addEventListener('click', openAddModal);
       document.getElementById('btn-close-add').addEventListener('click', closeAddModal);
       document.getElementById('btn-cancel-add').addEventListener('click', closeAddModal);
-      document.getElementById('add-employee-form').addEventListener('submit', handleAdd);
+      document.getElementById('add-employee-form').addEventListener('submit', handleAddEmployee);
 
-      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
       document.getElementById('btn-confirm-ok').addEventListener('click', () => {
         if (typeof confirmCallback === 'function') confirmCallback();
-        closeConfirm();
+        closeConfirmModal();
       });
 
+      document.getElementById('btn-export-csv').addEventListener('click', exportToCSV);
       document.getElementById('btn-reset-demo').addEventListener('click', () => {
-        openConfirm('Reset Masterlist Data', 'Restore all 67 original records and clear local edits?', () => {
-          localStorage.removeItem(STORAGE_KEY);
-          employees = INITIAL_EMPLOYEES.map(item => ({ ...item, notes: '' }));
-          setSaveStatus('Saved to Browser (Initialized)', 'saved');
-          populateDepartmentDropdown();
-          clearFilters();
-          showToast('Restored original 67 records');
-        });
+        openConfirmModal(
+          'Reset Masterlist Data',
+          'Restore the masterlist back to the 67 records from KUI_4_Masterlist_Summary_Enhanced (2).xlsx? Unexported local edits will be cleared.',
+          () => {
+            localStorage.removeItem(STORAGE_KEY);
+            employees = INITIAL_EMPLOYEES.map(emp => ({ ...emp, notes: '' }));
+            populateDepartmentDropdown();
+            clearAllFilters();
+            showToast('Restored original 67 masterlist records', 'info');
+          }
+        );
       });
 
-      document.addEventListener('keydown', e => {
+      document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          closeConfirm();
-          closeDrawer();
+          closeConfirmModal();
+          closeProfileDrawer();
           closeAddModal();
         }
       });
@@ -2165,4 +1680,3 @@
   </script>
 </body>
 </html>
-
