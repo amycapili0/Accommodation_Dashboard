@@ -1,0 +1,153 @@
+with open('employee_masterlist_offline_dashboard-v2.html', 'r', encoding='utf-8') as f:
+    src = f.read()
+
+# Add File System Access API ("Link File / Live Sync to File") support so that when
+# a user links a local file (e.g. CSV or JSON) or saves changes, edits can be written
+# directly back to the actual file on disk (with automatic fallback to download/localStorage).
+# Note: Browsers restrict silent overwriting of an already-opened HTML file from itself,
+# but allow saving/syncing directly to a chosen/linked CSV or JSON file on disk via
+# showSaveFilePicker / createWritable.
+
+target_toolbar = '<button type="button" id="btn-save-backup" class="btn btn-secondary" title="Download a JSON backup snapshot of current records">Save Backup</button>'
+replacement_toolbar = (
+    '<button type="button" id="btn-link-file" class="btn btn-secondary" title="Link a CSV or JSON file on disk so saving updates the file directly">Link File</button>\n'
+    '        <button type="button" id="btn-save-backup" class="btn btn-secondary" title="Download a JSON backup snapshot of current records">Save Backup</button>'
+)
+assert target_toolbar in src, "Toolbar anchor not found"
+updated = src.replace(target_toolbar, replacement_toolbar, 1)
+
+# Update saveDrawer and handleAdd and deleteEmployee and handleImport to also sync to linked file if active,
+# and add writeToLinkedFile / linkLocalFile functions.
+old_save_block = """    function saveEmployees(statusLabel) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
+        const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setSaveStatus(statusLabel || `Saved to Browser (${nowTime})`, 'saved');
+      } catch (e) {
+        setSaveStatus('Browser Storage Full / Blocked', 'warn');
+      }
+    }"""
+
+new_save_block = """    let linkedFileHandle = null;
+    let linkedFileName = '';
+
+    function buildCSVString(rows) {
+      const headers = [
+        'No.', 'Employee ID', 'Last Name', 'First Name', 'Middle Name', 'Nick Name',
+        'Gender', 'Department', 'Position', 'Accommodation Status', 'Moved-In Date',
+        'Accommodation Address', 'Items Received during Onboarding', 'Asset Received',
+        'Signed Onboarding Acknowledgement', 'Notes'
+      ];
+      const esc = (v) => {
+        const s = String(v ?? '');
+        return (s.includes(',') || s.includes('"') || s.includes('\\n')) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = rows.map(e => [
+        e.no, e.id, e.lastName, e.firstName, e.middleName, e.nickName,
+        e.gender, e.dept, e.pos, e.accomStatus, e.movedIn,
+        e.address, e.items, e.asset, e.ack, e.notes || ''
+      ].map(esc).join(','));
+      return '\\uFEFF' + [headers.join(','), ...lines].join('\\n');
+    }
+
+    async function linkLocalFile() {
+      if (!window.showSaveFilePicker) {
+        showToast('Direct file overwrite needs Chrome/Edge; use Export CSV / Save Backup.');
+        return;
+      }
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: `KUI_4_Employee_Masterlist_${new Date().toISOString().slice(0, 10)}.csv`,
+          types: [
+            { description: 'CSV Spreadsheet', accept: { 'text/csv': ['.csv'] } },
+            { description: 'JSON Backup', accept: { 'application/json': ['.json'] } }
+          ]
+        });
+        linkedFileHandle = handle;
+        linkedFileName = handle.name;
+        const wroteOk = await syncLinkedFile();
+        if (wroteOk) {
+          showToast(`Linked & synced to ${linkedFileName}`);
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Could not link file');
+        }
+      }
+    }
+
+    async function syncLinkedFile() {
+      if (!linkedFileHandle) return false;
+      try {
+        const isJson = linkedFileName.toLowerCase().endsWith('.json');
+        const content = isJson
+          ? JSON.stringify({ exportedAt: new Date().toISOString(), recordCount: employees.length, employees }, null, 2)
+          : buildCSVString(employees);
+        const writable = await linkedFileHandle.createWritable();
+        await writable.write(content);
+        await writable.close();
+        const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setSaveStatus(`Saved to File (${linkedFileName}) • ${nowTime}`, 'saved');
+        return true;
+      } catch (err) {
+        setSaveStatus('File Sync Needs Permission — Saved to Browser', 'warn');
+        return false;
+      }
+    }
+
+    function saveEmployees(statusLabel) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
+        const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setSaveStatus(statusLabel || `Saved to Browser (${nowTime})`, 'saved');
+        if (linkedFileHandle) {
+          syncLinkedFile();
+        }
+      } catch (e) {
+        setSaveStatus('Browser Storage Full / Blocked', 'warn');
+      }
+    }"""
+
+assert old_save_block in updated, "saveEmployees block not found"
+updated = updated.replace(old_save_block, new_save_block, 1)
+
+# Refactor exportCSV to use buildCSVString
+old_export_fn = """    function exportCSV() {
+      const headers = [
+        'No.', 'Employee ID', 'Last Name', 'First Name', 'Middle Name', 'Nick Name',
+        'Gender', 'Department', 'Position', 'Accommodation Status', 'Moved-In Date',
+        'Accommodation Address', 'Items Received during Onboarding', 'Asset Received',
+        'Signed Onboarding Acknowledgement', 'Notes'
+      ];
+      const esc = (v) => {
+        const s = String(v ?? '');
+        return (s.includes(',') || s.includes('"') || s.includes('\\n')) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = filteredEmployees.map(e => [
+        e.no, e.id, e.lastName, e.firstName, e.middleName, e.nickName,
+        e.gender, e.dept, e.pos, e.accomStatus, e.movedIn,
+        e.address, e.items, e.asset, e.ack, e.notes || ''
+      ].map(esc).join(','));
+
+      const blob = new Blob(['\\uFEFF' + [headers.join(','), ...lines].join('\\n')], { type: 'text/csv;charset=utf-8;' });"""
+
+new_export_fn = """    function exportCSV() {
+      const blob = new Blob([buildCSVString(filteredEmployees)], { type: 'text/csv;charset=utf-8;' });"""
+
+assert old_export_fn in updated, "exportCSV block not found"
+updated = updated.replace(old_export_fn, new_export_fn, 1)
+
+# Wire btn-link-file listener in DOMContentLoaded
+old_import_listener = "      document.getElementById('btn-import-file').addEventListener('click', () => document.getElementById('file-import-input').click());"
+new_import_listener = (
+    "      document.getElementById('btn-link-file').addEventListener('click', linkLocalFile);\n"
+    "      document.getElementById('btn-import-file').addEventListener('click', () => document.getElementById('file-import-input').click());"
+)
+assert old_import_listener in updated, "import listener not found"
+updated = updated.replace(old_import_listener, new_import_listener, 1)
+
+out_html = "employee_masterlist_offline_dashboard-v3.html"
+with open(out_html, 'w', encoding='utf-8') as f:
+    f.write(updated)
+
+print("Successfully wrote:", out_html)
