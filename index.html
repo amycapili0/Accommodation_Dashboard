@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employee Masterlist & Workforce Dashboard</title>
+  <script src="config.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -307,7 +308,7 @@
             </svg>
             Import Excel/CSV
           </button>
-          <button id="btn-reset-demo" type="button" title="Reset local edits back to original Excel dataset" class="px-3.5 py-2.5 rounded-xl border exec-btn-secondary text-xs sm:text-sm font-medium transition cursor-pointer">
+          <button id="btn-reset-demo" type="button" title="Restore the original 67 masterlist records (for everyone)" class="px-3.5 py-2.5 rounded-xl border exec-btn-secondary text-xs sm:text-sm font-medium transition cursor-pointer">
             Reset Data
           </button>
           <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border exec-btn-secondary text-xs sm:text-sm font-semibold transition cursor-pointer">
@@ -548,8 +549,8 @@
     <!-- Drawer Header -->
     <div class="px-6 py-4 flex items-center justify-between shrink-0" style="background-color: var(--drawer-head-bg); color: var(--drawer-head-text);">
       <div class="flex items-center gap-2.5">
-        <span id="drawer-emp-id" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-mono text-xs font-bold">K-0001</span>
-        <span class="text-xs uppercase tracking-wider opacity-75 font-semibold">Edit Employee Profile</span>
+        <span id="drawer-emp-id" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-mono text-xs font-bold">–</span>
+        <span class="text-xs uppercase tracking-wider opacity-75 font-semibold"><span class="live-ed">Edit </span>Employee Profile</span>
       </div>
       <button id="btn-close-drawer" type="button" class="p-2 rounded-xl opacity-75 hover:opacity-100 hover:bg-white/10 transition cursor-pointer" aria-label="Close profile drawer">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -566,18 +567,18 @@
           MD
         </div>
         <div class="min-w-0 flex-1">
-          <h2 id="drawer-fullname" class="text-lg font-bold exec-title truncate">Mark Joseph Espina Dain</h2>
-          <p id="drawer-nickname" class="text-xs exec-muted mt-0.5">Nickname: <span class="font-semibold" style="color: var(--text-primary);">Mj</span> • <span>Male</span></p>
+          <h2 id="drawer-fullname" class="text-lg font-bold exec-title truncate">Employee</h2>
+          <p id="drawer-nickname" class="text-xs exec-muted mt-0.5">Nickname: <span class="font-semibold" style="color: var(--text-primary);">–</span> • <span>–</span></p>
           <div class="flex flex-wrap items-center gap-2 mt-2">
-            <span id="drawer-dept-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border exec-accent-pill">Finance</span>
-            <span id="drawer-pos-badge" class="text-xs font-medium exec-muted">Finance Analyst</span>
+            <span id="drawer-dept-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border exec-accent-pill">–</span>
+            <span id="drawer-pos-badge" class="text-xs font-medium exec-muted">–</span>
           </div>
         </div>
       </div>
 
       <!-- Section 1: Editable Identity & Employment Details -->
       <div class="space-y-3">
-        <h3 class="text-xs font-bold uppercase tracking-wider exec-muted">Identity & Employment Details (Editable)</h3>
+        <h3 class="text-xs font-bold uppercase tracking-wider exec-muted">Identity & Employment Details<span class="live-ed"> (Editable)</span></h3>
         <div class="rounded-2xl border exec-border p-4 space-y-3.5 text-sm">
           <div class="flex items-center justify-between text-xs exec-muted pb-2 border-b exec-border">
             <span>Record No.: <strong id="drawer-no" class="exec-title">#1</strong></span>
@@ -642,7 +643,7 @@
 
       <!-- Section 2: Accommodation & Onboarding Logistics -->
       <div class="space-y-3">
-        <h3 class="text-xs font-bold uppercase tracking-wider exec-muted">Accommodation & Onboarding Logistics (Editable)</h3>
+        <h3 class="text-xs font-bold uppercase tracking-wider exec-muted">Accommodation & Onboarding Logistics<span class="live-ed"> (Editable)</span></h3>
         <div class="rounded-2xl border exec-border p-4 space-y-4 text-sm">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -851,7 +852,7 @@
   </div>
 
   <script>
-    const INITIAL_EMPLOYEES = [{"no": 1, "id": "K-0001", "lastName": "Dain", "firstName": "Mark Joseph", "middleName": "Espina", "nickName": "Mj", "gender": "Male", "dept": "Finance", "pos": "Finance Analyst", "accomStatus": "Inside Accom", "movedIn": "2006-08-11", "address": "Room 205 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 205-complete", "notes": ""}, {"no": 2, "id": "K-0002", "lastName": "Felicitas", "firstName": "Jeralyn", "middleName": "Pole", "nickName": "Jeralyn", "gender": "Female", "dept": "Audit", "pos": "Junior Auditor", "accomStatus": "Inside Accom", "movedIn": "2026-08-09", "address": "Room 104 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 104_complete", "notes": ""}, {"no": 3, "id": "K-0003", "lastName": "Flores", "firstName": "Melanie April", "middleName": "Alili", "nickName": "Melanie", "gender": "Female", "dept": "Audit", "pos": "Junior Auditor", "accomStatus": "Inside Accom", "movedIn": "2026-08-09", "address": "Room 104 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 104_complete", "notes": ""}, {"no": 4, "id": "K-0004", "lastName": "Jazul", "firstName": "Lyza Marie", "middleName": "Maldia", "nickName": "Lyza", "gender": "Female", "dept": "Audit", "pos": "Junior Auditor", "accomStatus": "Inside Accom", "movedIn": "2026-08-09", "address": "Room 104 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 104_complete", "notes": ""}, {"no": 5, "id": "K-0005", "lastName": "Tapalla", "firstName": "Jenny", "middleName": "Aguila", "nickName": "Jenny", "gender": "Female", "dept": "Finance", "pos": "Finance Analyst", "accomStatus": "Inside Accom", "movedIn": "2026-08-16", "address": "Room 102 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 102_complete", "notes": ""}, {"no": 6, "id": "K-0006", "lastName": "Cual", "firstName": "Jessica", "middleName": "Mulinyawe", "nickName": "Jessica", "gender": "Female", "dept": "Finance", "pos": "Finance Analyst", "accomStatus": "Inside Accom", "movedIn": "2026-08-25", "address": "Room 101 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 101", "notes": ""}, {"no": 7, "id": "K-0007", "lastName": "De Los Reyes", "firstName": "Anafe", "middleName": "Espartero", "nickName": "Anafe", "gender": "Female", "dept": "Finance", "pos": "Finance Analyst", "accomStatus": "Inside Accom", "movedIn": "2026-08-25", "address": "Room 208 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 208_complete", "notes": ""}, {"no": 8, "id": "K-0008", "lastName": "Dumapal", "firstName": "Krizia Marie", "middleName": "San Gabriel", "nickName": "Krizia", "gender": "Female", "dept": "Finance", "pos": "Finance Analyst", "accomStatus": "Inside Accom", "movedIn": "2026-08-25", "address": "Room 101 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 101", "notes": ""}, {"no": 9, "id": "K-0009", "lastName": "Co", "firstName": "Marvin Anjello", "middleName": "Bondoc", "nickName": "Marco", "gender": "Male", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-08-31", "address": "Villa 3 (Small House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #3 _ Small House_ complete", "notes": ""}, {"no": 10, "id": "K-0010", "lastName": "Lleva", "firstName": "Regie May", "middleName": "Dela Torre", "nickName": "Regie", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-08-31", "address": "Villa 3 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "Pocket wifi", "ack": "Pending", "notes": ""}, {"no": 11, "id": "K-0012", "lastName": "Ferrer", "firstName": "Rodel", "middleName": "Sambajon", "nickName": "Rodel", "gender": "Male", "dept": "General Affairs", "pos": "Admin Officer", "accomStatus": "Inside Accom", "movedIn": "2026-08-25", "address": "Villa 3 (Small House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #3 _ Small House_ complete", "notes": ""}, {"no": 12, "id": "K-0013", "lastName": "Abaygar", "firstName": "Aj Farah Lizley", "middleName": "Albacin", "nickName": "AJ", "gender": "Female", "dept": "Audit", "pos": "Junior Auditor", "accomStatus": "Inside Accom", "movedIn": "2026-09-01", "address": "Room 103 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippine", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 103", "notes": ""}, {"no": 13, "id": "K-0014", "lastName": "Merza", "firstName": "Danica Joy", "middleName": "Laurente", "nickName": "Danica", "gender": "Female", "dept": "Audit", "pos": "Junior Auditor", "accomStatus": "Inside Accom", "movedIn": "2026-09-01", "address": "Room 103 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippine", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 103", "notes": ""}, {"no": 14, "id": "K-0015", "lastName": "Vegiga", "firstName": "Macky Boy", "middleName": "Raguindin", "nickName": "Macky", "gender": "Male", "dept": "Finance", "pos": "Finance Analyst", "accomStatus": "Inside Accom", "movedIn": "2026-09-02", "address": "Room 205 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 205-complete", "notes": ""}, {"no": 15, "id": "K-0016", "lastName": "Arendela", "firstName": "Rowena", "middleName": "Oranio", "nickName": "Rowena", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-20", "address": "Villa 4 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #4_ Big House_complete", "notes": ""}, {"no": 16, "id": "K-0017", "lastName": "Bati", "firstName": "Diane Joyce", "middleName": "Tongohan", "nickName": "Diane Joyce", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-19", "address": "Villa 4 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #4_ Big House_complete", "notes": ""}, {"no": 17, "id": "K-0018", "lastName": "Casila", "firstName": "Ge Lea", "middleName": "Ardaniel", "nickName": "Ge Lea", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-19", "address": "Villa 4 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #4_ Big House_complete", "notes": ""}, {"no": 18, "id": "K-0019", "lastName": "Ceballos", "firstName": "Stella Marie", "middleName": "Casanova", "nickName": "Stella Marie", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-20", "address": "Villa 5 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 19, "id": "K-0020", "lastName": "Gamboa", "firstName": "Crystal Joy", "middleName": "Lao", "nickName": "Crystal Joy", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-19", "address": "Villa 5 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 20, "id": "K-0021", "lastName": "Guillermo", "firstName": "Reah Abigail", "middleName": "Uy", "nickName": "Reah Abigail", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-20", "address": "Villa 5 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 21, "id": "K-0022", "lastName": "Miranda", "firstName": "Ayssel", "middleName": "Rebonquin", "nickName": "Ayssel", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-19", "address": "Villa 5 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 22, "id": "K-0023", "lastName": "Ponce", "firstName": "Quennie", "middleName": "Sanchez", "nickName": "Quennie", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-20", "address": "Villa 5 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 23, "id": "K-0024", "lastName": "Samar", "firstName": "Raymart Jake", "middleName": "Barayoga", "nickName": "Raymart Jake", "gender": "Male", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-13", "address": "Villa 1 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Signed & Uploaded (Drive)", "notes": ""}, {"no": 24, "id": "K-0025", "lastName": "Silos", "firstName": "Mark Francis", "middleName": "Requerque", "nickName": "Mark Francis", "gender": "Male", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-13", "address": "Villa 1 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Signed & Uploaded (Drive)", "notes": ""}, {"no": 25, "id": "K-0026", "lastName": "Testa", "firstName": "Dwight", "middleName": "Testa", "nickName": "Dwight", "gender": "Male", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-13", "address": "Villa 1 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Signed & Uploaded (Drive)", "notes": ""}, {"no": 26, "id": "K-0043", "lastName": "Alvez", "firstName": "Dan Michael", "middleName": "Sayson", "nickName": "Dan Michael", "gender": "Male", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-24", "address": "Villa 1 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #1 _ Big House- complete", "notes": ""}, {"no": 27, "id": "K-0044", "lastName": "Cascano", "firstName": "Daisyrie", "middleName": "Cabahug", "nickName": "Daisyrie", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-24", "address": "Villa 5 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 28, "id": "K-0045", "lastName": "Erna", "firstName": "Mary Grace", "middleName": "Saladas", "nickName": "Mary Grace", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-09-24", "address": "Villa 4 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #4_ Big House_complete", "notes": ""}, {"no": 29, "id": "K-0046", "lastName": "Aborque", "firstName": "Aileen Joy", "middleName": "Castro", "nickName": "Aileen Joy", "gender": "Female", "dept": "Surveillance", "pos": "Junior Surveillance Officer", "accomStatus": "Inside Accom", "movedIn": "2026-10-02", "address": "Villa 2 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 30, "id": "K-0040", "lastName": "Fomador", "firstName": "Era Mae", "middleName": "S.", "nickName": "Era", "gender": "Female", "dept": "Treasury", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Room 208 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 208_complete", "notes": ""}, {"no": 31, "id": "K-0041", "lastName": "Pinca", "firstName": "Anne Chhristine", "middleName": "", "nickName": "Anne", "gender": "Female", "dept": "Treasury", "pos": "Assistant Supervisor", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Room 206 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 206_complete", "notes": ""}, {"no": 32, "id": "K-0042", "lastName": "Victoria", "firstName": "Nerissa Grace", "middleName": "", "nickName": "Neri", "gender": "Female", "dept": "Treasury", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Room 208 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 208_complete", "notes": ""}, {"no": 33, "id": "K-0038", "lastName": "Altajeros", "firstName": "Judy Ann", "middleName": "", "nickName": "Judy", "gender": "Female", "dept": "Treasury", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Room 208 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 208_complete", "notes": ""}, {"no": 34, "id": "K-0039", "lastName": "Andales", "firstName": "Rose Ann", "middleName": "", "nickName": "Rose", "gender": "Female", "dept": "Treasury", "pos": "Assistant Team Leader", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Room 206 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 206_complete", "notes": ""}, {"no": 35, "id": "K-0056", "lastName": "Ugot", "firstName": "Arvin", "middleName": "Loraza", "nickName": "", "gender": "Male", "dept": "Surveillance", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-04", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 36, "id": "K-0057", "lastName": "Sebastian", "firstName": "Kevin", "middleName": "Tollo", "nickName": "", "gender": "Male", "dept": "Surveillance", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-04", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 37, "id": "K-0058", "lastName": "Duque", "firstName": "Robert Lee", "middleName": "Bayaca", "nickName": "", "gender": "Male", "dept": "Surveillance", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-04", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 38, "id": "K-0059", "lastName": "Solis", "firstName": "Mark James", "middleName": "Inovejas", "nickName": "", "gender": "Male", "dept": "Surveillance", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-04", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 39, "id": "K-0060", "lastName": "Pamittan", "firstName": "Earl Irvin", "middleName": "Simbanan", "nickName": "", "gender": "Male", "dept": "Surveillance", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-04", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 40, "id": "K-0055", "lastName": "Abuan", "firstName": "Rose Jane", "middleName": "Calimag", "nickName": "Rosie", "gender": "Female", "dept": "HR", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-02", "address": "Villa 3 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Villa #3_ Big House- compelte", "notes": ""}, {"no": 41, "id": "K-0027", "lastName": "Carit", "firstName": "Hiede", "middleName": "Balitos", "nickName": "Hiede", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-22", "address": "Villa 2 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #2 _ Big House_ complete", "notes": ""}, {"no": 42, "id": "K-0030", "lastName": "Rumbines", "firstName": "Michaela Angela", "middleName": "Orillana", "nickName": "Mics", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-19", "address": "Villa 2 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #2 _ Big House_ complete", "notes": ""}, {"no": 43, "id": "K-0031", "lastName": "Silvestre", "firstName": "Danica Rose", "middleName": "", "nickName": "Danica", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Villa 1 (Small House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #1 _ Small House", "notes": ""}, {"no": 44, "id": "K-0028", "lastName": "Fabroa", "firstName": "John Canlie", "middleName": "Antiquera", "nickName": "John", "gender": "Male", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-24", "address": "Villa 1 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #1 _ Big House- complete", "notes": ""}, {"no": 45, "id": "K-0029", "lastName": "Lapuz", "firstName": "Demy Freedom", "middleName": "Mabuti", "nickName": "Demy", "gender": "Male", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-09-13", "address": "Villa 1 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #1 _ Big House- complete", "notes": ""}, {"no": 46, "id": "K-0036", "lastName": "Sison", "firstName": "Jinnie", "middleName": "", "nickName": "Jinnie", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-30", "address": "Villa 2 (Small House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 47, "id": "K-0035", "lastName": "Pardinas", "firstName": "Dhiane", "middleName": "Balisbis", "nickName": "Dora", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-31", "address": "Villa 1 (Small House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #1 _ Small House", "notes": ""}, {"no": 48, "id": "K-0037", "lastName": "Villamor", "firstName": "Nullana", "middleName": "Salino", "nickName": "Nullana", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-31", "address": "Villa 2 (Small House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 49, "id": "K-0034", "lastName": "Gallardo", "firstName": "Billy Joe", "middleName": "Malbas", "nickName": "BJ", "gender": "Male", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-30", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 50, "id": "K-0032", "lastName": "Alonzo", "firstName": "Rafael", "middleName": "Baltar", "nickName": "Rafael", "gender": "Male", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-30", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 51, "id": "K-0033", "lastName": "Frias", "firstName": "Jomar", "middleName": "Valencia", "nickName": "Jomar", "gender": "Male", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-30", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "3rd floor _ Room 2", "notes": ""}, {"no": 52, "id": "", "lastName": "Busa", "firstName": "Arjie", "middleName": "Nival", "nickName": "Arjie", "gender": "Male", "dept": "Surveillance", "pos": "Supervisor", "accomStatus": "Inside Accom", "movedIn": "2026-11-03", "address": "(2rd Flr Room 1)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "2nd floor _ Room 1_complete", "notes": ""}, {"no": 53, "id": "", "lastName": "Baylon", "firstName": "Arnaldo", "middleName": "", "nickName": "Arnaldo", "gender": "Male", "dept": "Surveillance", "pos": "Assistant Team Leader", "accomStatus": "Inside Accom", "movedIn": "2026-11-03", "address": "(2rd Flr Room 1)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "2nd floor _ Room 1_complete", "notes": ""}, {"no": 54, "id": "", "lastName": "Realino", "firstName": "Garry", "middleName": "", "nickName": "Garry", "gender": "Male", "dept": "Surveillance", "pos": "Senior Staff", "accomStatus": "Inside Accom", "movedIn": "2026-11-03", "address": "(2rd Flr Room 1)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "2nd floor _ Room 1_complete", "notes": ""}, {"no": 55, "id": "", "lastName": "Bautista", "firstName": "Odracir", "middleName": "", "nickName": "Odracir", "gender": "Male", "dept": "Surveillance", "pos": "Assistant Team Leader", "accomStatus": "Inside Accom", "movedIn": "2026-11-03", "address": "(2rd Flr Room 1)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "2nd floor _ Room 1_complete", "notes": ""}, {"no": 56, "id": "K-0062", "lastName": "Castamero", "firstName": "Yvette Joyce", "middleName": "Gonzalez", "nickName": "Yvette", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-10", "address": "Room 207 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 57, "id": "K-0063", "lastName": "Duenas", "firstName": "Vince Ann", "middleName": "Posada", "nickName": "Vince", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-10", "address": "Room 207 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 58, "id": "K-0064", "lastName": "Obligar", "firstName": "Sheryl", "middleName": "Rico", "nickName": "Apple", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-10", "address": "Room 104 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 104_complete", "notes": ""}, {"no": 59, "id": "K-0061", "lastName": "Pangan", "firstName": "Stefanie", "middleName": "", "nickName": "Stef", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-16", "address": "Room 102 Northeastern Suite, Palmera Street, Centro / Brgy. Samuc, Santa Ana, 3514 Cagayan, Philippines", "items": "Received all 3 Keys", "asset": "None/ Not Specified", "ack": "Room 102_complete", "notes": ""}, {"no": 60, "id": "K-0065", "lastName": "Naui", "firstName": "Johny Jr", "middleName": "Canaya", "nickName": "John", "gender": "Male", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-11-17", "address": "(3rd Flr Room 2)3 Storey Bldg SamokSamok, Dugo San Vicente Road, Sta Ana Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Pending", "notes": ""}, {"no": 61, "id": "K-0052", "lastName": "Espiel", "firstName": "Milanelle", "middleName": "Millar", "nickName": "Nelle", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-29", "address": "Villa 4 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #4_ Big House_complete", "notes": ""}, {"no": 62, "id": "K-0053", "lastName": "Reyes", "firstName": "Kayliwind", "middleName": "Juaneza", "nickName": "Kylie", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-28", "address": "Villa 3 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #3_ Big House- compelte", "notes": ""}, {"no": 63, "id": "K-0047", "lastName": "Baello", "firstName": "Catherine Grace", "middleName": "", "nickName": "Grace", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-02", "address": "Villa 3 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #3_ Big House- compelte", "notes": ""}, {"no": 64, "id": "K-0050", "lastName": "Sy", "firstName": "Regine", "middleName": "Adulta", "nickName": "Regine", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-07", "address": "Villa 2 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #2 _ Big House_ complete", "notes": ""}, {"no": 65, "id": "K-0048", "lastName": "Dawal", "firstName": "Janiza", "middleName": "Gatchalian", "nickName": "Janiza", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-02", "address": "Villa 2 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #2 _ Big House_ complete", "notes": ""}, {"no": 66, "id": "K-0049", "lastName": "Dela Cruz", "firstName": "Camille", "middleName": "Fermin", "nickName": "Camille", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-07", "address": "Villa 2 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #2 _ Big House_ complete", "notes": ""}, {"no": 67, "id": "K-0051", "lastName": "Salazar", "firstName": "Lory Joy", "middleName": "Calvo", "nickName": "Lory", "gender": "Female", "dept": "Unassigned", "pos": "Not Specified", "accomStatus": "Inside Accom", "movedIn": "2026-10-22", "address": "Villa 3 (Big House) Villa Zenitram Resort, Garcia Street, Santa Ana, 3514 Cagayan", "items": "None/ Not Specified", "asset": "None/ Not Specified", "ack": "Villa #3_ Big House- compelte", "notes": ""}];
+    const INITIAL_EMPLOYEES = [];   // the masterlist is kept in the private Google Sheet (see config.js); nothing is deleted
 
     const STORAGE_KEY = 'kui4_masterlist_employees_v3';
     const THEME_STORAGE_KEY = 'kui4_exec_theme_v2';
@@ -914,6 +915,7 @@
     }
 
     function loadEmployees() {
+      return [];   // loaded from the Google Sheet after the passcode
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
@@ -929,6 +931,7 @@
     }
 
     function saveEmployees() {
+      if (window.liveSave) window.liveSave();   // saved to the Google Sheet for everyone (and kept in this browser as a backup)
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
       } catch (e) {
@@ -1477,6 +1480,17 @@
       showToast(`Added ${getFullName(newEmp)} (${newEmp.id}) to Masterlist`);
     }
 
+    // Excel / CSV dates (10/1/26, 10/01/2026, 46296, 2026-10-01) -> 2026-10-01
+    function toIsoDate(v) {
+      v = String(v || '').trim(); if (!v) return '';
+      let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+      m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})$/);
+      if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`; }
+      if (/^\d{5}(\.\d+)?$/.test(v)) { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(v)) * 864e5); return d.toISOString().slice(0, 10); }
+      const d = new Date(v); return isNaN(d) ? v.slice(0, 10) : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
     function normalizeImportedRows(rows) {
       const parsed = [];
       rows.forEach((raw, index) => {
@@ -1511,7 +1525,7 @@
           dept: getCol('Department', 'dept') || 'Unassigned',
           pos: getCol('Position', 'pos', 'role') || 'Not Specified',
           accomStatus: getCol('Accommodation Status', 'accomstatus') || 'Inside Accom',
-          movedIn: getCol('Moved-In Date', 'movedin', 'date').slice(0, 10),
+          movedIn: toIsoDate(getCol('Moved-In Date', 'movedin', 'date')),
           address: getCol('Accommodation Address', 'address') || 'Santa Ana, 3514 Cagayan',
           items: getCol('Items Received during Onboarding', 'Items Received', 'items', 'keys') || 'None/ Not Specified',
           asset: getCol('Asset Received', 'asset') || 'None/ Not Specified',
@@ -1535,16 +1549,17 @@
             return;
           }
           const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
+          const workbook = XLSX.read(data, { type: 'array', cellDates: true });
           const sheetName = workbook.SheetNames.includes('Masterlist') ? 'Masterlist' : workbook.SheetNames[0];
           const sheet = workbook.Sheets[sheetName];
-          const rawRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          const rawRows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false, dateNF: 'yyyy-mm-dd' });   // dates as 2026-10-01
           const imported = normalizeImportedRows(rawRows);
           if (imported.length === 0) {
             showToast('No valid employee rows found in file', 'info');
             return;
           }
           employees = imported;
+          window.liveWhy = 'import';   // the server keeps a backup of the list before an import
           saveEmployees();
           populateDepartmentDropdown();
           clearAllFilters();
@@ -1658,14 +1673,8 @@
       document.getElementById('btn-reset-demo').addEventListener('click', () => {
         openConfirmModal(
           'Reset Masterlist Data',
-          'Restore the masterlist back to the 67 records from KUI_4_Masterlist_Summary_Enhanced (2).xlsx? Unexported local edits will be cleared.',
-          () => {
-            localStorage.removeItem(STORAGE_KEY);
-            employees = INITIAL_EMPLOYEES.map(emp => ({ ...emp, notes: '' }));
-            populateDepartmentDropdown();
-            clearAllFilters();
-            showToast('Restored original 67 masterlist records', 'info');
-          }
+          'Restore the masterlist back to the 67 records from KUI_4_Masterlist_Summary_Enhanced (2).xlsx? This changes the list for everyone. Export CSV first if you want to keep the current list.',
+          () => { if (window.liveReset) window.liveReset(); }
         );
       });
 
@@ -1677,6 +1686,204 @@
         }
       });
     });
+  </script>
+  <style>body.live-viewer .live-ed{display:none}</style>
+  <div id="live-login" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="background: var(--bg-page);">
+    <form id="live-login-form" class="w-full max-w-md rounded-2xl border exec-card p-7 shadow-xl" autocomplete="off">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-11 h-11 rounded-xl exec-accent-icon flex items-center justify-center shadow-xs shrink-0"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg></div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2"><h1 class="text-lg font-bold exec-title tracking-tight">Employee Masterlist &amp; Workforce Dashboard</h1><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border exec-accent-pill">KUI-4</span></div>
+          <p class="text-xs exec-muted mt-0.5">Santa Ana, Cagayan</p>
+        </div>
+      </div>
+      <label for="live-code" class="block text-[10px] font-bold uppercase tracking-wider exec-muted mb-1.5">Passcode</label>
+      <input id="live-code" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border exec-input text-sm" placeholder="Enter your passcode">
+      <p id="live-login-msg" class="text-sm mt-2 min-h-[1.25rem]" style="color: var(--warn-text);"></p>
+      <button id="live-login-btn" type="submit" class="w-full mt-1 px-4 py-2.5 rounded-xl exec-btn-primary text-sm font-semibold shadow-xs transition cursor-pointer">Open dashboard</button>
+      <p class="text-xs exec-muted mt-4 leading-relaxed">The data is kept in a private Google Sheet. Ask the dashboard owner for a passcode. Do not share it.</p>
+    </form>
+  </div>
+  <script>
+  (() => {
+    const API = (window.ACCOM_API || '').trim();
+    const TOKEN_KEY = 'kui4_live_token', POLL_MS = 10000;
+    let token = null, role = null, VER = -1, saving = false, again = false, pendingReload = false, timer = null, lastAt = 0;
+    const $ = id => document.getElementById(id);
+    const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} } };
+
+    async function api(action, data) {
+      if (!API || /PASTE/.test(API)) throw new Error('SETUP: put the Apps Script /exec link in config.js.');
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, token }, data || {})) });
+      const j = await r.json();
+      if (!j.ok) { if (j.error === 'LOGIN') { showLogin('Please enter the passcode again.'); } throw new Error(j.error || 'Request failed'); }
+      return j;
+    }
+
+    // ---- header status: Live · updated time · role · log out
+    function badge() {
+      let b = $('live-badge');
+      if (!b) {
+        b = document.createElement('div'); b.id = 'live-badge';
+        b.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl border exec-btn-secondary text-xs font-semibold';
+        const bar = $('btn-open-add') && $('btn-open-add').parentElement; if (bar) bar.insertBefore(b, bar.firstChild);
+      }
+      const t = lastAt ? new Date(lastAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }) : '–';
+      b.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${navigator.onLine ? 'var(--success-text)' : 'var(--warn-text)'}"></span><span>Live · updated ${t}</span>`
+        + `<span class="px-2 py-0.5 rounded-full border text-[10px] uppercase tracking-wider exec-accent-pill">${role === 'editor' ? 'Editor' : 'View only'}</span>`
+        + `<button type="button" id="live-logout" class="underline exec-muted">Log out</button>`;
+    }
+
+    function showLogin(msg) {
+      token = null; role = null; store.set(TOKEN_KEY, null); clearInterval(timer);
+      employees = []; try { populateDepartmentDropdown(); applyFiltersAndRender(); } catch (e) {}
+      $('live-login').classList.remove('hidden'); $('live-login-msg').textContent = msg || ''; setTimeout(() => $('live-code').focus(), 50);
+    }
+
+    function applyRole() {
+      const ro = role !== 'editor';
+      ['btn-import-file', 'btn-open-add', 'btn-drawer-save', 'btn-delete-employee', 'btn-reset-demo', 'btn-live-backup', 'btn-live-restore'].forEach(id => { const el = $(id); if (el) el.classList.toggle('hidden', ro); });
+      document.body.classList.toggle('live-viewer', ro);
+    }
+
+    // the list this browser saved before the live version (newest edits of the old dashboard)
+    function localList() { try { const a = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); return Array.isArray(a) && a.length ? a : null } catch (e) { return null } }
+    function backup() { if (role === 'editor') try { localStorage.setItem(STORAGE_KEY, JSON.stringify(employees)) } catch (e) {} }
+
+    async function load(quiet) {
+      const j = await api('list');
+      VER = j.ver; lastAt = j.at; employees = j.employees || [];
+      // first time only (the Sheet still holds the original list): carry over the edits saved in this browser
+      const mine = role === 'editor' && VER === 0 ? localList() : null;
+      if (mine && JSON.stringify(mine.map(e => [e.no, e.id, e.notes || '', e.ack, e.items, e.asset, e.address, e.accomStatus])) !== JSON.stringify(employees.map(e => [e.no, e.id, e.notes || '', e.ack, e.items, e.asset, e.address, e.accomStatus]))) {
+        employees = mine.map(e => ({ ...e, notes: e.notes || '' }));
+        populateDepartmentDropdown(); applyFiltersAndRender(); badge();
+        await window.liveSave();
+        showToast(`Your saved list from this browser (${employees.length} records, with your edits) is now in the Google Sheet`);
+        return;
+      }
+      backup();
+      populateDepartmentDropdown(); applyFiltersAndRender(); badge();
+      if (!quiet) showToast(`Loaded ${employees.length} employee records`);
+    }
+
+    // check every 10 seconds; reload only when the list changed
+    async function poll() {
+      if (!token || saving || document.hidden) return;
+      try {
+        const j = await api('ver');
+        if (j.ver !== VER) {
+          if (role === 'editor' && activeEditNo !== null) { pendingReload = true; return; }   // do not replace the list under an open edit
+          await load(true); showToast('The list was updated', 'info');
+        } else { lastAt = Date.now(); badge(); }
+      } catch (e) { badge(); }
+    }
+
+    async function start() {
+      $('live-login').classList.add('hidden');
+      applyRole(); badge();
+      try { await load(false); } catch (e) { if (e.message !== 'LOGIN') showToast('Could not load the list: ' + e.message, 'info'); return; }
+      clearInterval(timer); timer = setInterval(poll, POLL_MS);
+    }
+
+    // every change in the page (save profile, add, delete, import) ends with saveEmployees(): send the whole list
+    window.liveSave = async function () {
+      if (role !== 'editor') return;
+      if (saving) { again = true; return; }
+      saving = true;
+      try {
+        const why = window.liveWhy || ''; window.liveWhy = '';
+        const j = await api('save', { employees, base: VER, why });
+        VER = j.ver; lastAt = Date.now(); badge(); backup();
+      } catch (e) {
+        if (e.message === 'CHANGED') { showToast('Someone else saved first. The latest list was loaded: please check and redo your last change.', 'info'); again = false; await load(true).catch(() => {}); }
+        else if (e.message !== 'LOGIN') showToast('Not saved: ' + e.message, 'info');
+      } finally {
+        saving = false;
+        if (again) { again = false; window.liveSave(); }
+      }
+    };
+
+    window.liveReset = async function () {
+      if (role !== 'editor') return;
+      try { const j = await api('reset'); VER = -1; await load(true); clearAllFilters(); showToast(`Restored the original ${employees.length} masterlist records`, 'info'); }
+      catch (e) { if (e.message !== 'LOGIN') showToast('Not reset: ' + e.message, 'info'); }
+    };
+
+    // ---- Backup and Restore (editor): every backup is a tab in the Google Sheet; nothing is deleted
+    async function backupNow() {
+      try { const j = await api('backup'); showToast('Backup saved: ' + j.name.replace(/^Backup /, '')); } catch (e) { if (e.message !== 'LOGIN') showToast('Backup not saved: ' + e.message, 'info'); }
+    }
+    async function openRestore() {
+      let box = $('live-restore');
+      if (!box) {
+        box = document.createElement('div'); box.id = 'live-restore'; box.className = 'fixed inset-0 z-[55] flex items-center justify-center p-4'; box.className += ' bg-slate-950/50 backdrop-blur-xs';
+        box.innerHTML = `<div class="w-full max-w-lg rounded-2xl border exec-card shadow-xl p-6">
+          <div class="flex items-start justify-between gap-3"><div><h3 class="text-lg font-bold exec-title">Restore a backup</h3>
+          <p class="text-sm exec-muted mt-1">The list goes back to the chosen backup for everyone. The current list is backed up first, so you can undo.</p></div>
+          <button type="button" id="live-restore-x" class="exec-muted text-xl leading-none">×</button></div>
+          <div id="live-restore-list" class="mt-4 max-h-[55vh] overflow-auto divide-y" style="border-top:1px solid var(--border-default)"></div></div>`;
+        document.body.appendChild(box);
+        box.addEventListener('click', e => {
+          if (e.target === box || e.target.id === 'live-restore-x') box.classList.add('hidden');
+          const r = e.target.closest('[data-restore]'); if (!r) return;
+          const name = r.dataset.restore;
+          openConfirmModal('Restore this backup?', `${name.replace(/^Backup /, '')} (${r.dataset.rows} records). The current list is backed up first.`, async () => {
+            try { await api('restore', { name }); VER = -1; await load(true); box.classList.add('hidden'); showToast(`Restored the backup: ${employees.length} records`); }
+            catch (x) { if (x.message !== 'LOGIN') showToast('Not restored: ' + x.message, 'info'); }
+          });
+        });
+      }
+      box.classList.remove('hidden');
+      const list = $('live-restore-list'); list.innerHTML = '<p class="py-4 text-sm exec-muted">Loading backups…</p>';
+      try {
+        const j = await api('backups');
+        list.innerHTML = j.backups.length ? j.backups.map(b => { const [when, why] = b.name.replace(/^Backup /, '').split(' · ');
+          return `<div class="py-3 flex items-center justify-between gap-3"><div><div class="font-semibold text-sm">${escapeHTML(when)}</div><div class="text-xs exec-muted">${escapeHTML(why || '')} · ${b.rows} records</div></div>
+            <button type="button" class="px-3 py-1.5 rounded-lg border exec-btn-secondary text-xs font-semibold" data-restore="${escapeHTML(b.name)}" data-rows="${b.rows}">Restore</button></div>`; }).join('')
+          : '<p class="py-4 text-sm exec-muted">No backups yet. Click "Backup" to make one. A backup is also made automatically every day before the first change, and before every import, reset or restore.</p>';
+      } catch (e) { list.innerHTML = '<p class="py-4 text-sm" style="color:var(--warn-text)">' + escapeHTML(e.message) + '</p>'; }
+    }
+
+    // view-only: the profile opens read-only
+    const _open = openProfileDrawer;
+    openProfileDrawer = function () {
+      _open.apply(this, arguments);
+      const ro = role !== 'editor', d = $('btn-drawer-save') && $('btn-drawer-save').closest('[id$="drawer"], aside, .fixed') || document;
+      document.querySelectorAll('[id^="edit-"]').forEach(el => { el.disabled = ro; });
+    };
+    const _render = renderTable;
+    renderTable = function () {
+      _render.apply(this, arguments);
+      if (role !== 'editor') document.querySelectorAll('tbody button').forEach(b => { if (b.textContent.trim() === 'Edit') b.textContent = 'View'; });
+    };
+    const _close = closeProfileDrawer;
+    closeProfileDrawer = function () {
+      _close.apply(this, arguments);
+      if (pendingReload) { pendingReload = false; setTimeout(() => load(true).catch(() => {}), 350); }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      $('live-login-form').addEventListener('submit', async e => {
+        e.preventDefault(); const btn = $('live-login-btn'); btn.disabled = true; $('live-login-msg').textContent = '';
+        try { token = null; const j = await api('login', { code: $('live-code').value }); token = j.token; role = j.role; store.set(TOKEN_KEY, token + '|' + role); $('live-code').value = ''; await start(); }
+        catch (x) { $('live-login-msg').textContent = String(x.message).replace(/^SETUP: /, 'Setup needed: '); }
+        finally { btn.disabled = false; }
+      });
+      const ex = $('btn-export-csv');
+      if (ex) {
+        const mk = (id, text, title) => { const x = document.createElement('button'); x.type = 'button'; x.id = id; x.className = ex.className; x.textContent = text; x.title = title; ex.parentElement.insertBefore(x, ex); return x; };
+        mk('btn-live-backup', 'Backup', 'Save a copy of the whole list now (kept in the Google Sheet)').addEventListener('click', backupNow);
+        mk('btn-live-restore', 'Restore', 'Go back to a backup').addEventListener('click', openRestore);
+      }
+      if (ex) { const r = document.createElement('button'); r.type = 'button'; r.id = 'btn-live-refresh'; r.className = ex.className; r.textContent = 'Refresh'; r.title = 'Load the latest list now'; ex.parentElement.insertBefore(r, ex); r.addEventListener('click', () => load(false).catch(() => {})); }
+      document.addEventListener('click', e => { if (e.target.id === 'live-logout') { api('logout').catch(() => {}); showLogin(''); } });
+      window.addEventListener('online', badge); window.addEventListener('offline', badge);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+      const saved = (store.get(TOKEN_KEY) || '').split('|');
+      if (saved[0]) { token = saved[0]; role = saved[1]; start(); } else showLogin('');
+    });
+  })();
   </script>
 </body>
 </html>
