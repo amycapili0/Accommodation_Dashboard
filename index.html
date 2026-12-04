@@ -1042,11 +1042,11 @@
 
       document.getElementById('kpi-pending').textContent = pendingAck;
 
-      const deptOrder = ['Surveillance', 'Finance', 'Audit', 'General Affairs', 'HR'];
+      const deptOrder = ['Surveillance', 'Finance', 'Audit', 'Treasury', 'General Affairs', 'HR', 'Unassigned'];
       const deptCounts = {};
       deptOrder.forEach(d => deptCounts[d] = 0);
       employees.forEach(e => {
-        const d = e.dept || 'General Affairs';
+        const d = e.dept || 'Unassigned';
         deptCounts[d] = (deptCounts[d] || 0) + 1;
       });
 
