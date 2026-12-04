@@ -627,10 +627,10 @@
                 <option value="Surveillance">Surveillance</option>
                 <option value="Finance">Finance</option>
                 <option value="Audit">Audit</option>
-                <option value="Treasury">Treasury</option>
+               
                 <option value="General Affairs">General Affairs</option>
                 <option value="HR">HR</option>
-                <option value="Unassigned">Unassigned</option>
+               
               </select>
             </div>
             <div>
@@ -774,10 +774,10 @@
               <option value="Surveillance">Surveillance</option>
               <option value="Finance">Finance</option>
               <option value="Audit">Audit</option>
-              <option value="Treasury">Treasury</option>
+             
               <option value="General Affairs">General Affairs</option>
               <option value="HR">HR</option>
-              <option value="Unassigned">Unassigned</option>
+            
             </select>
           </div>
           <div>
@@ -868,10 +868,10 @@
       'Surveillance': 'var(--bar-dept-1)',
       'Finance': 'var(--bar-dept-2)',
       'Audit': 'var(--bar-dept-3)',
-      'Treasury': 'var(--bar-dept-4)',
+      : 'var(--bar-dept-4)',
       'General Affairs': 'var(--bar-dept-5)',
       'HR': 'var(--bar-dept-6)',
-      'Unassigned': 'var(--bar-dept-7)'
+      : 'var(--bar-dept-7)'
     };
 
     const PROPERTY_BAR_VARS = {
@@ -1013,7 +1013,7 @@
     function populateDepartmentDropdown() {
       const select = document.getElementById('filter-dept');
       const currentVal = select.value;
-      const depts = ['Surveillance', 'Finance', 'Audit', 'Treasury', 'General Affairs', 'HR', 'Unassigned'];
+      const depts = ['Surveillance', 'Finance', 'Audit', 'General Affairs', 'HR', ];
       employees.forEach(e => {
         if (e.dept && !depts.includes(e.dept)) depts.push(e.dept);
       });
