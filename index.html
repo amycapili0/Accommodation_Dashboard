@@ -1046,7 +1046,7 @@
       const deptCounts = {};
       deptOrder.forEach(d => deptCounts[d] = 0);
       employees.forEach(e => {
-        const d = e.dept || 'Unassigned';
+        const d = e.dept || 'General Affairs';
         deptCounts[d] = (deptCounts[d] || 0) + 1;
       });
 
